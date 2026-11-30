@@ -1,5 +1,7 @@
 # DVScreator
 
+[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=io.github.darkvolfi.dvscreator)
+
 An open-source Android app for making WhatsApp stickers from your photos, videos and GIFs — while keeping as much image quality as possible.
 
 - 🎯 **Quality first:** every sticker is encoded with a best-fit search — lossless when it fits, otherwise the highest quality that stays within WhatsApp's size limit.
