@@ -10,7 +10,7 @@
     <string name="packs_empty">Наборов пока нет. Создайте набор и добавьте в него фото, видео или GIF.</string>
     <string name="packs_count">Стикеров: %1$d / %2$d</string>
 
-    <string name="pack_rules">Стикеров: %1$d · WhatsApp требует %2$d–%3$d. Нажмите на стикер, чтобы выбрать эмодзи или удалить его.</string>
+    <string name="pack_rules">Стикеров: %1$d · WhatsApp требует %2$d–%3$d. Нажмите на стикер, чтобы выбрать эмодзи или удалить его. Удерживайте и перетаскивайте, чтобы изменить порядок.</string>
     <string name="pack_add_sticker">Добавить фото / видео / GIF</string>
     <string name="pack_working">Готовим стикер… (осталось: %1$d; видео может занять 5–30 с)</string>
     <string name="pack_add_failed">Не удалось добавить стикер: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Быстрых стикеров пока нет. Создайте с помощью «Быстрый стикер» выше.</string>
     <string name="sticker_add_alone">Добавить только этот стикер в WhatsApp</string>
     <string name="sticker_add_alone_business">Добавить только этот стикер в WhatsApp Business</string>
+    <string name="select_stickers">Выбрать стикеры</string>
+    <string name="selection_count">Выбрано: %1$d</string>
+    <string name="selection_all">Все</string>
+    <string name="selection_move">Переместить</string>
+    <string name="selection_add_whatsapp">Добавить в WhatsApp</string>
+    <string name="selection_pack_name">Название нового набора</string>
+    <string name="selection_delete_title">Удалить %1$d стикеров?</string>
+    <string name="selection_delete_text">Это действие нельзя отменить.</string>
+    <string name="sticker_move">Переместить в другой набор</string>
+    <string name="transfer_title">Выберите набор</string>
+    <string name="transfer_copy">Копировать</string>
+    <string name="transfer_full">Недостаточно места</string>
+    <string name="transfer_none">Других наборов нет. Сначала создайте новый набор.</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_text">Speichere alle deine Pakete in einer Datei, z. B. vor einem Handywechsel oder einer Neuinstallation. Beim Wiederherstellen werden die Pakete zu deinen aktuellen hinzugefügt; nichts wird gelöscht oder ersetzt.</string>
+    <string name="backup_save">Backup speichern</string>
+    <string name="backup_restore">Backup wiederherstellen</string>
+    <string name="backup_saving">Speichern…</string>
+    <string name="backup_restoring">Wiederherstellen…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup gespeichert: %d Paket.</item>
+        <item quantity="other">Backup gespeichert: %d Pakete.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d Paket wiederhergestellt.</item>
+        <item quantity="other">%d Pakete wiederhergestellt.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Diese Datei ist kein DVScreator-Backup.</string>
+    <string name="backup_failed">Backup fehlgeschlagen: %s</string>
+</resources>

@@ -10,7 +10,7 @@
     <string name="packs_empty">Noch keine Pakete. Erstelle eines und füge Fotos, Videos oder GIFs hinzu.</string>
     <string name="packs_count">%1$d / %2$d Sticker</string>
 
-    <string name="pack_rules">%1$d Sticker · WhatsApp braucht %2$d–%3$d. Tippe auf einen Sticker, um Emojis zu wählen oder ihn zu löschen.</string>
+    <string name="pack_rules">%1$d Sticker · WhatsApp braucht %2$d–%3$d. Tippe auf einen Sticker, um Emojis zu wählen oder ihn zu löschen. Halten und ziehen, um die Reihenfolge zu ändern.</string>
     <string name="pack_add_sticker">Foto / Video / GIF hinzufügen</string>
     <string name="pack_working">Sticker wird vorbereitet … (noch %1$d – Videos können 5–30 s dauern)</string>
     <string name="pack_add_failed">Sticker konnte nicht hinzugefügt werden: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Noch keine schnellen Sticker. Erstelle einen mit „Schneller Sticker“ oben.</string>
     <string name="sticker_add_alone">Nur diesen Sticker zu WhatsApp hinzufügen</string>
     <string name="sticker_add_alone_business">Nur diesen Sticker zu WhatsApp Business hinzufügen</string>
+    <string name="select_stickers">Sticker auswählen</string>
+    <string name="selection_count">%1$d ausgewählt</string>
+    <string name="selection_all">Alle</string>
+    <string name="selection_move">Verschieben</string>
+    <string name="selection_add_whatsapp">Zu WhatsApp hinzufügen</string>
+    <string name="selection_pack_name">Name des neuen Pakets</string>
+    <string name="selection_delete_title">%1$d Sticker löschen?</string>
+    <string name="selection_delete_text">Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="sticker_move">In anderes Paket verschieben</string>
+    <string name="transfer_title">Paket wählen</string>
+    <string name="transfer_copy">Kopieren</string>
+    <string name="transfer_full">Nicht genug Platz</string>
+    <string name="transfer_none">Es gibt kein anderes Paket. Erstelle zuerst ein neues Paket.</string>
 </resources>

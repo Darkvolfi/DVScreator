@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.darkvolfi.dvscreator.feature.packs.BackupCard
 import io.github.darkvolfi.dvscreator.feature.packs.keyboard.KeyboardCard
 import io.github.darkvolfi.dvscreator.feature.packs.readableWidth
 import io.github.darkvolfi.dvscreator.feature.packs.R as PacksR
@@ -96,6 +97,9 @@ fun SettingsScreen(onBack: () -> Unit, onOpenLicense: () -> Unit, onOpenLab: () 
 
         item { SectionTitle(stringResource(R.string.settings_theme)) }
         item { ThemeCard() }
+
+        item { SectionTitle(stringResource(PacksR.string.settings_backup)) }
+        item { BackupCard() }
 
         item { SectionTitle(stringResource(R.string.settings_bg_quality)) }
         item { BackgroundQualityCard() }

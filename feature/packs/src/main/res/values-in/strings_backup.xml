@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Cadangan</string>
+    <string name="backup_text">Simpan semua paketmu ke satu file, misalnya sebelum ganti ponsel atau instal ulang. Memulihkan akan menambahkan paket di samping paketmu saat ini; tidak ada yang dihapus atau diganti.</string>
+    <string name="backup_save">Simpan cadangan</string>
+    <string name="backup_restore">Pulihkan cadangan</string>
+    <string name="backup_saving">Menyimpan…</string>
+    <string name="backup_restoring">Memulihkan…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">Cadangan disimpan: %d paket.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="other">%d paket dipulihkan.</item>
+    </plurals>
+    <string name="backup_not_a_backup">File ini bukan cadangan DVScreator.</string>
+    <string name="backup_failed">Cadangan gagal: %s</string>
+</resources>

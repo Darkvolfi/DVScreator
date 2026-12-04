@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Резервная копия</string>
+    <string name="backup_text">Сохраните все наборы в один файл, например перед сменой телефона или переустановкой. Восстановление добавит наборы к текущим; ничего не удаляется и не заменяется.</string>
+    <string name="backup_save">Сохранить копию</string>
+    <string name="backup_restore">Восстановить копию</string>
+    <string name="backup_saving">Сохранение…</string>
+    <string name="backup_restoring">Восстановление…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Копия сохранена: %d набор.</item>
+        <item quantity="few">Копия сохранена: %d набора.</item>
+        <item quantity="many">Копия сохранена: %d наборов.</item>
+        <item quantity="other">Копия сохранена: %d набора.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">Восстановлен %d набор.</item>
+        <item quantity="few">Восстановлено %d набора.</item>
+        <item quantity="many">Восстановлено %d наборов.</item>
+        <item quantity="other">Восстановлено %d набора.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Этот файл не является резервной копией DVScreator.</string>
+    <string name="backup_failed">Ошибка резервного копирования: %s</string>
+</resources>

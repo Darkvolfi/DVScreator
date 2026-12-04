@@ -10,7 +10,7 @@
     <string name="packs_empty">Aún no hay paquetes. Crea uno y añádele fotos, vídeos o GIF.</string>
     <string name="packs_count">%1$d / %2$d stickers</string>
 
-    <string name="pack_rules">%1$d stickers · WhatsApp necesita %2$d–%3$d. Toca un sticker para elegir emojis o eliminarlo.</string>
+    <string name="pack_rules">%1$d stickers · WhatsApp necesita %2$d–%3$d. Toca un sticker para elegir emojis o eliminarlo. Mantén pulsado y arrastra para reordenar.</string>
     <string name="pack_add_sticker">Añadir foto / vídeo / GIF</string>
     <string name="pack_working">Preparando sticker… (quedan %1$d; los vídeos pueden tardar 5–30 s)</string>
     <string name="pack_add_failed">No se pudo añadir el sticker: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Aún no hay stickers rápidos. Crea uno con “Sticker rápido” arriba.</string>
     <string name="sticker_add_alone">Añadir solo este sticker a WhatsApp</string>
     <string name="sticker_add_alone_business">Añadir solo este sticker a WhatsApp Business</string>
+    <string name="select_stickers">Seleccionar stickers</string>
+    <string name="selection_count">%1$d seleccionados</string>
+    <string name="selection_all">Todos</string>
+    <string name="selection_move">Mover</string>
+    <string name="selection_add_whatsapp">Añadir a WhatsApp</string>
+    <string name="selection_pack_name">Nombre del nuevo paquete</string>
+    <string name="selection_delete_title">¿Eliminar %1$d stickers?</string>
+    <string name="selection_delete_text">Esto no se puede deshacer.</string>
+    <string name="sticker_move">Mover a otro paquete</string>
+    <string name="transfer_title">Elige un paquete</string>
+    <string name="transfer_copy">Copiar</string>
+    <string name="transfer_full">No hay suficiente espacio</string>
+    <string name="transfer_none">No hay otro paquete. Crea uno nuevo primero.</string>
 </resources>

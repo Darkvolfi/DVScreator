@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">النسخ الاحتياطي</string>
+    <string name="backup_text">احفظ جميع حزمك في ملف واحد، مثلاً قبل تغيير الهاتف أو إعادة التثبيت. الاستعادة تضيف الحزم بجانب حزمك الحالية؛ لا يتم حذف أي شيء أو استبداله.</string>
+    <string name="backup_save">حفظ النسخة الاحتياطية</string>
+    <string name="backup_restore">استعادة النسخة الاحتياطية</string>
+    <string name="backup_saving">جارٍ الحفظ…</string>
+    <string name="backup_restoring">جارٍ الاستعادة…</string>
+    <plurals name="backup_saved">
+        <item quantity="zero">تم حفظ النسخة الاحتياطية: %d حزمة.</item>
+        <item quantity="one">تم حفظ النسخة الاحتياطية: حزمة واحدة (%d).</item>
+        <item quantity="two">تم حفظ النسخة الاحتياطية: حزمتان (%d).</item>
+        <item quantity="few">تم حفظ النسخة الاحتياطية: %d حزم.</item>
+        <item quantity="many">تم حفظ النسخة الاحتياطية: %d حزمة.</item>
+        <item quantity="other">تم حفظ النسخة الاحتياطية: %d حزمة.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="zero">تمت استعادة %d حزمة.</item>
+        <item quantity="one">تمت استعادة حزمة واحدة (%d).</item>
+        <item quantity="two">تمت استعادة حزمتين (%d).</item>
+        <item quantity="few">تمت استعادة %d حزم.</item>
+        <item quantity="many">تمت استعادة %d حزمة.</item>
+        <item quantity="other">تمت استعادة %d حزمة.</item>
+    </plurals>
+    <string name="backup_not_a_backup">هذا الملف ليس نسخة احتياطية من DVScreator.</string>
+    <string name="backup_failed">فشل النسخ الاحتياطي: %s</string>
+</resources>

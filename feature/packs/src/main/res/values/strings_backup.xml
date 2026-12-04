@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_text">Save all your packs to one file, for example before switching phones or reinstalling. Restoring adds the packs next to your current ones; nothing is deleted or replaced.</string>
+    <string name="backup_save">Save backup</string>
+    <string name="backup_restore">Restore backup</string>
+    <string name="backup_saving">Saving…</string>
+    <string name="backup_restoring">Restoring…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup saved: %d pack.</item>
+        <item quantity="other">Backup saved: %d packs.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d pack restored.</item>
+        <item quantity="other">%d packs restored.</item>
+    </plurals>
+    <string name="backup_not_a_backup">This file is not a DVScreator backup.</string>
+    <string name="backup_failed">Backup failed: %s</string>
+</resources>

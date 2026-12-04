@@ -1,5 +1,8 @@
 package io.github.darkvolfi.dvscreator.feature.packs
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Checkbox
 import android.app.Activity
 import android.util.Log
 import androidx.activity.compose.BackHandler
@@ -9,6 +12,15 @@ import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVis
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
@@ -160,10 +172,97 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
         return
     }
 
+    // Basılı tutup sürükleyerek sıralama: sürüklerken yerel sıra, bırakınca kaydedilir
+    val gridState = rememberLazyGridState()
+    // Durum nesnesi hep aynı kalmalı: sürükleme işleyicisi ilk çizimdeki nesneyi tutuyor
+    var order by remember { mutableStateOf(pack.stickers) }
+    var dragged by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pack.stickers) { if (dragged == null) order = pack.stickers }
+    var dragStart by remember { mutableStateOf(Offset.Zero) }
+    var pointer by remember { mutableStateOf(Offset.Zero) }
+    val edgeScroll = with(LocalDensity.current) { 64.dp.toPx() }
+
+    // Çoklu seçim: dokunmak seçer; seçilenler silinir, taşınır ya da ayrı paket olarak WhatsApp'a eklenir
+    var selecting by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(emptySet<String>()) }
+    var transferring by remember { mutableStateOf<List<String>?>(null) }
+    var confirmDeleteMany by remember { mutableStateOf(false) }
+    var choosingWa by remember { mutableStateOf(false) }
+    /** Yeni paketin adı sorulurken: (WhatsApp paket adı, seçilen dosyalar). */
+    var namingFor by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
+    val packs by vm.packs.collectAsState()
+    LaunchedEffect(pack.stickers) { selected = selected.filterTo(mutableSetOf()) { f -> pack.stickers.any { it.imageFile == f } } }
+    fun closeSelection() { selecting = false; selected = emptySet() }
+    if (selecting) BackHandler { closeSelection() }
+
+    fun addSelectedTo(pkg: String) {
+        val files = order.map { it.imageFile }.filter { it in selected }
+        closeSelection()
+        // Tek stickersa hızlı sticker olarak (hızlı sekmede durur); birden çoksa adı sorulan yeni paket
+        if (files.size == 1) vm.quickPackFromSticker(pack.identifier, files.first(), quickName) { addAlone(it, pkg) }
+        else namingFor = pkg to files
+    }
+
+    fun itemAt(pos: Offset) = gridState.layoutInfo.visibleItemsInfo.firstOrNull { info ->
+        info.key is String && order.any { it.imageFile == info.key } &&
+            pos.x >= info.offset.x && pos.x < info.offset.x + info.size.width &&
+            pos.y >= info.offset.y && pos.y < info.offset.y + info.size.height
+    }
+
+    fun moveUnderPointer() {
+        val from = order.indexOfFirst { it.imageFile == dragged }
+        val to = itemAt(pointer)?.let { t -> order.indexOfFirst { it.imageFile == t.key } } ?: return
+        if (from < 0 || from == to) return
+        // İlk görünen öğe taşınınca liste ona kaymasın
+        gridState.requestScrollToItem(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)
+        order = order.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
+    fun endDrag() {
+        if (dragged != null && order != pack.stickers) vm.reorder(pack.identifier, order.map { it.imageFile })
+        dragged = null
+    }
+
+    // Parmak üst ya da alt kenara yakınken liste kendiliğinden kayar
+    LaunchedEffect(dragged) {
+        while (dragged != null) {
+            val height = gridState.layoutInfo.viewportSize.height
+            val speed = when {
+                pointer.y < edgeScroll -> -(edgeScroll - pointer.y) / 4
+                pointer.y > height - edgeScroll -> (pointer.y - (height - edgeScroll)) / 4
+                else -> 0f
+            }
+            if (speed != 0f) { gridState.dispatchRawDelta(speed); moveUnderPointer() }
+            withFrameNanos { }
+        }
+    }
+
+    Box(modifier.readableWidth(960.dp)) {
     LazyVerticalGrid(
         // Sütun sayısı ekrana göre (telefonda 3, tablette daha çok)
         columns = GridCells.Adaptive(100.dp),
-        modifier = modifier.readableWidth(960.dp).padding(horizontal = 12.dp),
+        state = gridState,
+        contentPadding = PaddingValues(bottom = if (selecting) 120.dp else 0.dp),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp).pointerInput(pack.identifier) {
+            detectDragGesturesAfterLongPress(
+                onDragStart = { pos ->
+                    if (!selecting) itemAt(pos)?.let { info ->
+                        dragged = info.key as String
+                        dragStart = pos - Offset(info.offset.x.toFloat(), info.offset.y.toFloat())
+                        pointer = pos
+                    }
+                },
+                onDrag = { change, _ ->
+                    if (dragged != null) {
+                        change.consume()
+                        pointer = change.position
+                        moveUnderPointer()
+                    }
+                },
+                onDragEnd = { endDrag() },
+                onDragCancel = { endDrag() },
+            )
+        },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -177,6 +276,10 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
                         Text(pack.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f, fill = false))
                         Spacer(Modifier.width(8.dp))
                         Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.pack_rename), modifier = Modifier.size(18.dp))
+                    }
+                    if (pack.stickers.isNotEmpty()) IconButton(onClick = { if (selecting) closeSelection() else selecting = true }) {
+                        Icon(painterResource(R.drawable.ic_checklist), contentDescription = stringResource(R.string.select_stickers),
+                            tint = if (selecting) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     // Paketi siler (onay sorulur): masum bir yazı gibi durmasın diye kırmızı çöp kutusu
                     IconButton(onClick = { confirmDelete = true }) {
@@ -218,19 +321,43 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
             }
         }
 
-        items(pack.stickers, key = { it.imageFile }) { sticker ->
+        items(order, key = { it.imageFile }) { sticker ->
             val bytes = remember(sticker.imageFile) { vm.repository.stickerBytes(pack.identifier, sticker.imageFile) }
+            val isDragged = sticker.imageFile == dragged
+            val isSelected = sticker.imageFile in selected
             Box(
                 Modifier
+                    .then(
+                        if (isDragged) Modifier.zIndex(1f).graphicsLayer {
+                            // Parmağın altında dursun: öğenin şu anki yerine göre kaydır
+                            val info = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == sticker.imageFile }
+                            val at = info?.offset?.let { Offset(it.x.toFloat(), it.y.toFloat()) } ?: Offset.Zero
+                            val shift = pointer - dragStart - at
+                            translationX = shift.x
+                            translationY = shift.y
+                            scaleX = 1.1f
+                            scaleY = 1.1f
+                            alpha = 0.9f
+                        } else Modifier.animateItem(),
+                    )
                     .aspectRatio(1f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { editing = sticker },
+                    .then(if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)) else Modifier)
+                    .clickable {
+                        if (selecting) selected = if (isSelected) selected - sticker.imageFile else selected + sticker.imageFile
+                        else editing = sticker
+                    },
             ) {
                 StickerImage(bytes, Modifier.fillMaxSize().padding(4.dp))
                 Text(
                     sticker.emojis.joinToString(""),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
+                )
+                if (selecting) Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = null,
+                    modifier = Modifier.align(Alignment.TopStart),
                 )
             }
         }
@@ -265,6 +392,50 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
             }
         }
     }
+    if (selecting) SelectionBar(
+        count = selected.size,
+        onAll = { selected = if (selected.size == order.size) emptySet() else order.mapTo(mutableSetOf()) { it.imageFile } },
+        onClose = { closeSelection() },
+        onWhatsApp = { if (whatsApps.size > 1) choosingWa = true else whatsApps.firstOrNull()?.let { addSelectedTo(it) } },
+        onMove = { transferring = order.map { it.imageFile }.filter { it in selected } },
+        onDelete = { confirmDeleteMany = true },
+        modifier = Modifier.align(Alignment.BottomCenter),
+    )
+    }
+
+    transferring?.let { files ->
+        TransferDialog(
+            targets = packs.filter { !it.isQuick && it.identifier != pack.identifier },
+            count = files.size,
+            onDismiss = { transferring = null },
+            onTransfer = { target, move ->
+                vm.transfer(pack.identifier, files, target, move)
+                transferring = null
+                closeSelection()
+            },
+        )
+    }
+    if (choosingWa) WhatsAppChoiceDialog(whatsApps, onDismiss = { choosingWa = false }) { choosingWa = false; addSelectedTo(it) }
+    namingFor?.let { (pkg, files) ->
+        NameDialog(stringResource(R.string.selection_pack_name), pack.name, onDismiss = { namingFor = null }) { name ->
+            namingFor = null
+            vm.packFrom(pack.identifier, files, name) { addAlone(it, pkg) }
+        }
+    }
+    if (confirmDeleteMany) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteMany = false },
+            title = { Text(stringResource(R.string.selection_delete_title, selected.size)) },
+            text = { Text(stringResource(R.string.selection_delete_text)) },
+            confirmButton = {
+                Button(
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    onClick = { vm.removeStickers(pack.identifier, selected.toList()); confirmDeleteMany = false; closeSelection() },
+                ) { Text(stringResource(R.string.sticker_delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { confirmDeleteMany = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 
     editing?.let { sticker ->
         StickerDialog(
@@ -275,6 +446,7 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
             onDelete = { vm.removeSticker(pack.identifier, sticker.imageFile); editing = null },
             onSave = { vm.repository.stickerBytes(pack.identifier, sticker.imageFile)?.let { saveToGallery(context, it) } },
             whatsApps = whatsApps,
+            onMove = { editing = null; transferring = listOf(sticker.imageFile) },
             onAddAlone = { pkg ->
                 editing = null
                 vm.quickPackFromSticker(pack.identifier, sticker.imageFile, quickName) { addAlone(it, pkg) }
@@ -385,6 +557,8 @@ private fun StickerDialog(
     /** Kurulu WhatsApp'lar ve stickerı paketin geri kalanı olmadan tek başına ekleme. */
     whatsApps: List<String>,
     onAddAlone: (String) -> Unit,
+    /** Başka pakete taşı ya da kopyala. */
+    onMove: () -> Unit,
 ) {
     var selected by remember { mutableStateOf(sticker.emojis) }
     AlertDialog(
@@ -425,11 +599,21 @@ private fun StickerDialog(
                         Text(stringResource(if (pkg == WhatsAppLimits.WHATSAPP_BUSINESS_PACKAGE) R.string.sticker_add_alone_business else R.string.sticker_add_alone))
                     }
                 }
+                OutlinedButton(onClick = onMove) { Text(stringResource(R.string.sticker_move)) }
                 if (StickerShare.canSaveToGallery) OutlinedButton(onClick = onSave) { Text(stringResource(R.string.save_to_gallery)) }
-                OutlinedButton(onClick = onDelete) { Text(stringResource(R.string.sticker_delete)) }
             }
         },
-        confirmButton = { TextButton(enabled = selected.isNotEmpty(), onClick = { onEmojis(selected) }) { Text(stringResource(R.string.ok)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        // Sil solda çöp kutusu; İptal ve Tamam sağda belirgin düğmeler
+        confirmButton = {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onDelete) {
+                    Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.sticker_delete), tint = MaterialTheme.colorScheme.error)
+                }
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                Spacer(Modifier.width(8.dp))
+                Button(enabled = selected.isNotEmpty(), onClick = { onEmojis(selected) }) { Text(stringResource(R.string.ok)) }
+            }
+        },
     )
 }

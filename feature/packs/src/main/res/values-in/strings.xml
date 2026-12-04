@@ -10,7 +10,7 @@
     <string name="packs_empty">Belum ada paket. Buat satu lalu tambahkan foto, video, atau GIF.</string>
     <string name="packs_count">%1$d / %2$d stiker</string>
 
-    <string name="pack_rules">%1$d stiker · WhatsApp memerlukan %2$d–%3$d. Ketuk stiker untuk memilih emoji atau menghapusnya.</string>
+    <string name="pack_rules">%1$d stiker · WhatsApp memerlukan %2$d–%3$d. Ketuk stiker untuk memilih emoji atau menghapusnya. Tahan dan seret untuk mengubah urutan.</string>
     <string name="pack_add_sticker">Tambah foto / video / GIF</string>
     <string name="pack_working">Menyiapkan stiker… (sisa %1$d — video bisa memakan waktu 5–30 dtk)</string>
     <string name="pack_add_failed">Tidak dapat menambahkan stiker: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Belum ada stiker cepat. Buat lewat “Stiker cepat” di atas.</string>
     <string name="sticker_add_alone">Tambahkan hanya stiker ini ke WhatsApp</string>
     <string name="sticker_add_alone_business">Tambahkan hanya stiker ini ke WhatsApp Business</string>
+    <string name="select_stickers">Pilih stiker</string>
+    <string name="selection_count">%1$d dipilih</string>
+    <string name="selection_all">Semua</string>
+    <string name="selection_move">Pindahkan</string>
+    <string name="selection_add_whatsapp">Tambah ke WhatsApp</string>
+    <string name="selection_pack_name">Nama paket baru</string>
+    <string name="selection_delete_title">Hapus %1$d stiker?</string>
+    <string name="selection_delete_text">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="sticker_move">Pindahkan ke paket lain</string>
+    <string name="transfer_title">Pilih paket</string>
+    <string name="transfer_copy">Salin</string>
+    <string name="transfer_full">Ruang tidak cukup</string>
+    <string name="transfer_none">Tidak ada paket lain. Buat paket baru terlebih dahulu.</string>
 </resources>

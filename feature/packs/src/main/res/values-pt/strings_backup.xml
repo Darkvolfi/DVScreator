@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_text">Salve todos os seus pacotes em um arquivo, por exemplo antes de trocar de celular ou reinstalar. Restaurar adiciona os pacotes junto aos atuais; nada é excluído ou substituído.</string>
+    <string name="backup_save">Salvar backup</string>
+    <string name="backup_restore">Restaurar backup</string>
+    <string name="backup_saving">Salvando…</string>
+    <string name="backup_restoring">Restaurando…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup salvo: %d pacote.</item>
+        <item quantity="other">Backup salvo: %d pacotes.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d pacote restaurado.</item>
+        <item quantity="other">%d pacotes restaurados.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Este arquivo não é um backup do DVScreator.</string>
+    <string name="backup_failed">Falha no backup: %s</string>
+</resources>

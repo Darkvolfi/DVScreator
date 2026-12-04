@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_text">Salva tutti i tuoi pacchetti in un unico file, ad esempio prima di cambiare telefono o reinstallare. Il ripristino aggiunge i pacchetti accanto a quelli attuali; nulla viene eliminato o sostituito.</string>
+    <string name="backup_save">Salva backup</string>
+    <string name="backup_restore">Ripristina backup</string>
+    <string name="backup_saving">Salvataggio…</string>
+    <string name="backup_restoring">Ripristino…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup salvato: %d pacchetto.</item>
+        <item quantity="other">Backup salvato: %d pacchetti.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d pacchetto ripristinato.</item>
+        <item quantity="other">%d pacchetti ripristinati.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Questo file non è un backup di DVScreator.</string>
+    <string name="backup_failed">Backup non riuscito: %s</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="backup_text">Guarda todos tus paquetes en un archivo, por ejemplo antes de cambiar de teléfono o reinstalar. Al restaurar se añaden los paquetes junto a los actuales; no se borra ni se reemplaza nada.</string>
+    <string name="backup_save">Guardar copia</string>
+    <string name="backup_restore">Restaurar copia</string>
+    <string name="backup_saving">Guardando…</string>
+    <string name="backup_restoring">Restaurando…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Copia guardada: %d paquete.</item>
+        <item quantity="other">Copia guardada: %d paquetes.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d paquete restaurado.</item>
+        <item quantity="other">%d paquetes restaurados.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Este archivo no es una copia de seguridad de DVScreator.</string>
+    <string name="backup_failed">Error en la copia de seguridad: %s</string>
+</resources>

@@ -14,6 +14,7 @@ import io.github.darkvolfi.dvscreator.core.imaging.StickerFactory
 import io.github.darkvolfi.dvscreator.core.imaging.StickerTooLargeException
 import io.github.darkvolfi.dvscreator.core.model.EditRecipe
 import io.github.darkvolfi.dvscreator.core.whatsapp.ImportOutcome
+import io.github.darkvolfi.dvscreator.core.whatsapp.NotABackupException
 import io.github.darkvolfi.dvscreator.core.whatsapp.PackManifest
 import io.github.darkvolfi.dvscreator.core.whatsapp.PackRepository
 import io.github.darkvolfi.dvscreator.core.whatsapp.ReceivedSticker
@@ -323,9 +324,50 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeSticker(packId: String, imageFile: String) = launchSafely { repository.removeSticker(packId, imageFile) }
+
+    fun removeStickers(packId: String, files: List<String>) = launchSafely { repository.removeStickers(packId, files) }
+
+    fun transfer(fromPack: String, files: List<String>, toPack: String, move: Boolean) =
+        launchSafely { repository.transfer(fromPack, files, toPack, move) }
+
+    /** Seçilenlerden yeni paket açar; ardından [onCreated] ile WhatsApp'a ekleme başlatılır. */
+    fun packFrom(fromPack: String, files: List<String>, name: String, onCreated: (PackManifest) -> Unit) =
+        launchSafely { onCreated(repository.packFrom(fromPack, files, name)) }
+
+    fun reorder(packId: String, order: List<String>) = launchSafely { repository.reorder(packId, order) }
     fun setEmojis(packId: String, imageFile: String, emojis: List<String>) =
         launchSafely { repository.setEmojis(packId, imageFile, emojis) }
     fun rename(packId: String, name: String) = launchSafely { repository.rename(packId, name) }
     fun deletePack(packId: String) = launchSafely { repository.deletePack(packId) }
+
+    private val _backup = MutableStateFlow<BackupState>(BackupState.Idle)
+    val backup: StateFlow<BackupState> = _backup.asStateFlow()
+
+    /** Tüm paketleri [target] (CreateDocument ile seçilen dosya) içine yedekler. */
+    fun exportBackup(target: Uri) = runBackup(BackupState.Working(restoring = false)) {
+        val out = getApplication<Application>().contentResolver.openOutputStream(target, "wt") ?: error("cannot open file")
+        BackupState.Saved(out.use { repository.exportBackup(it) })
+    }
+
+    /** [source] yedeğini mevcut paketlerin yanına ekler. */
+    fun importBackup(source: Uri) = runBackup(BackupState.Working(restoring = true)) {
+        val input = getApplication<Application>().contentResolver.openInputStream(source) ?: error("cannot open file")
+        BackupState.Restored(input.use { repository.importBackup(it) })
+    }
+
+    private fun runBackup(working: BackupState, block: suspend () -> BackupState) {
+        if (_backup.value is BackupState.Working) return
+        _backup.value = working
+        viewModelScope.launch {
+            _backup.value = try {
+                withContext(Dispatchers.IO) { block() }
+            } catch (e: NotABackupException) {
+                BackupState.NotABackup
+            } catch (e: Exception) {
+                Log.e(TAG, "yedekleme başarısız", e)
+                BackupState.Failed(errorText(e))
+            }
+        }
+    }
 
 }

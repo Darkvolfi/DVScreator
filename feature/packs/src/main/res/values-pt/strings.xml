@@ -10,7 +10,7 @@
     <string name="packs_empty">Ainda não há pacotes. Crie um e adicione fotos, vídeos ou GIFs.</string>
     <string name="packs_count">%1$d / %2$d figurinhas</string>
 
-    <string name="pack_rules">%1$d figurinhas · o WhatsApp precisa de %2$d–%3$d. Toque em uma figurinha para escolher emojis ou excluí-la.</string>
+    <string name="pack_rules">%1$d figurinhas · o WhatsApp precisa de %2$d–%3$d. Toque em uma figurinha para escolher emojis ou excluí-la. Toque e segure, depois arraste para reordenar.</string>
     <string name="pack_add_sticker">Adicionar foto / vídeo / GIF</string>
     <string name="pack_working">Preparando figurinha… (faltam %1$d; vídeos podem levar 5–30 s)</string>
     <string name="pack_add_failed">Não foi possível adicionar a figurinha: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Ainda não há figurinhas rápidas. Crie uma em “Figurinha rápida” acima.</string>
     <string name="sticker_add_alone">Adicionar apenas esta figurinha ao WhatsApp</string>
     <string name="sticker_add_alone_business">Adicionar apenas esta figurinha ao WhatsApp Business</string>
+    <string name="select_stickers">Selecionar figurinhas</string>
+    <string name="selection_count">%1$d selecionadas</string>
+    <string name="selection_all">Todas</string>
+    <string name="selection_move">Mover</string>
+    <string name="selection_add_whatsapp">Adicionar ao WhatsApp</string>
+    <string name="selection_pack_name">Nome do novo pacote</string>
+    <string name="selection_delete_title">Excluir %1$d figurinhas?</string>
+    <string name="selection_delete_text">Isso não pode ser desfeito.</string>
+    <string name="sticker_move">Mover para outro pacote</string>
+    <string name="transfer_title">Escolha um pacote</string>
+    <string name="transfer_copy">Copiar</string>
+    <string name="transfer_full">Espaço insuficiente</string>
+    <string name="transfer_none">Não há outro pacote. Crie um novo pacote primeiro.</string>
 </resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Sauvegarde</string>
+    <string name="backup_text">Enregistre tous tes packs dans un seul fichier, par exemple avant de changer de téléphone ou de réinstaller. La restauration ajoute les packs à côté de tes packs actuels ; rien n\'est supprimé ni remplacé.</string>
+    <string name="backup_save">Enregistrer la sauvegarde</string>
+    <string name="backup_restore">Restaurer la sauvegarde</string>
+    <string name="backup_saving">Enregistrement…</string>
+    <string name="backup_restoring">Restauration…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Sauvegarde enregistrée : %d pack.</item>
+        <item quantity="other">Sauvegarde enregistrée : %d packs.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d pack restauré.</item>
+        <item quantity="other">%d packs restaurés.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Ce fichier n\'est pas une sauvegarde DVScreator.</string>
+    <string name="backup_failed">Échec de la sauvegarde : %s</string>
+</resources>

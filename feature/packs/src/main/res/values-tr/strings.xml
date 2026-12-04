@@ -10,7 +10,7 @@
     <string name="packs_empty">Henüz paket yok. Bir paket oluştur ve içine fotoğraf, video ya da GIF ekle.</string>
     <string name="packs_count">%1$d / %2$d sticker</string>
 
-    <string name="pack_rules">%1$d sticker · WhatsApp %2$d–%3$d arası istiyor. Emoji seçmek ya da silmek için stickera dokun.</string>
+    <string name="pack_rules">%1$d sticker · WhatsApp %2$d–%3$d arası istiyor. Emoji seçmek ya da silmek için stickera dokun. Sırasını değiştirmek için basılı tutup sürükle.</string>
     <string name="pack_add_sticker">Fotoğraf / video / GIF ekle</string>
     <string name="pack_working">Sticker hazırlanıyor… (%1$d kaldı — videolar 5–30 sn sürebilir)</string>
     <string name="pack_add_failed">Sticker eklenemedi: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Henüz hızlı sticker yok. Yukarıdaki Hızlı sticker ile bir tane yap.</string>
     <string name="sticker_add_alone">Sadece bu stickerı WhatsApp\'a ekle</string>
     <string name="sticker_add_alone_business">Sadece bu stickerı WhatsApp Business\'a ekle</string>
+    <string name="select_stickers">Sticker seç</string>
+    <string name="selection_count">%1$d seçildi</string>
+    <string name="selection_all">Tümü</string>
+    <string name="selection_move">Taşı</string>
+    <string name="selection_add_whatsapp">WhatsApp’a ekle</string>
+    <string name="selection_pack_name">Yeni paketin adı</string>
+    <string name="selection_delete_title">%1$d sticker silinsin mi?</string>
+    <string name="selection_delete_text">Bu geri alınamaz.</string>
+    <string name="sticker_move">Başka pakete taşı</string>
+    <string name="transfer_title">Paket seç</string>
+    <string name="transfer_copy">Kopyala</string>
+    <string name="transfer_full">Yer yok</string>
+    <string name="transfer_none">Başka paket yok. Önce yeni bir paket oluştur.</string>
 </resources>

@@ -10,7 +10,7 @@
     <string name="packs_empty">لا توجد حزم بعد. أنشئ حزمة وأضف إليها صورًا أو مقاطع فيديو أو GIF.</string>
     <string name="packs_count">%1$d / %2$d ملصق</string>
 
-    <string name="pack_rules">%1$d ملصق · يحتاج واتساب إلى %2$d–%3$d. المس ملصقًا لاختيار الرموز التعبيرية أو حذفه.</string>
+    <string name="pack_rules">%1$d ملصق · يحتاج واتساب إلى %2$d–%3$d. المس ملصقًا لاختيار الرموز التعبيرية أو حذفه. المس مطولًا واسحب لتغيير الترتيب.</string>
     <string name="pack_add_sticker">إضافة صورة / فيديو / GIF</string>
     <string name="pack_working">جارٍ تجهيز الملصق… (متبقٍّ %1$d — قد تستغرق مقاطع الفيديو 5–30 ث)</string>
     <string name="pack_add_failed">تعذّرت إضافة الملصق: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">لا توجد ملصقات سريعة بعد. أنشئ ملصقًا عبر «ملصق سريع» أعلاه.</string>
     <string name="sticker_add_alone">إضافة هذا الملصق فقط إلى WhatsApp</string>
     <string name="sticker_add_alone_business">إضافة هذا الملصق فقط إلى WhatsApp Business</string>
+    <string name="select_stickers">تحديد الملصقات</string>
+    <string name="selection_count">تم تحديد %1$d</string>
+    <string name="selection_all">الكل</string>
+    <string name="selection_move">نقل</string>
+    <string name="selection_add_whatsapp">إضافة إلى WhatsApp</string>
+    <string name="selection_pack_name">اسم الحزمة الجديدة</string>
+    <string name="selection_delete_title">حذف %1$d ملصق؟</string>
+    <string name="selection_delete_text">لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="sticker_move">نقل إلى حزمة أخرى</string>
+    <string name="transfer_title">اختر حزمة</string>
+    <string name="transfer_copy">نسخ</string>
+    <string name="transfer_full">لا توجد مساحة كافية</string>
+    <string name="transfer_none">لا توجد حزمة أخرى. أنشئ حزمة جديدة أولاً.</string>
 </resources>

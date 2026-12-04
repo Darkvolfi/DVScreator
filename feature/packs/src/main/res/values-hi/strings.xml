@@ -10,7 +10,7 @@
     <string name="packs_empty">अभी कोई पैक नहीं है। एक पैक बनाएँ और उसमें फ़ोटो, वीडियो या GIF जोड़ें।</string>
     <string name="packs_count">%1$d / %2$d स्टिकर</string>
 
-    <string name="pack_rules">%1$d स्टिकर · WhatsApp को %2$d–%3$d चाहिए। इमोजी चुनने या हटाने के लिए किसी स्टिकर पर टैप करें।</string>
+    <string name="pack_rules">%1$d स्टिकर · WhatsApp को %2$d–%3$d चाहिए। इमोजी चुनने या हटाने के लिए किसी स्टिकर पर टैप करें। क्रम बदलने के लिए दबाकर रखें और खींचें।</string>
     <string name="pack_add_sticker">फ़ोटो / वीडियो / GIF जोड़ें</string>
     <string name="pack_working">स्टिकर तैयार हो रहा है… (%1$d बाकी — वीडियो में 5–30 सेकंड लग सकते हैं)</string>
     <string name="pack_add_failed">स्टिकर नहीं जोड़ा जा सका: %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">अभी कोई झटपट स्टिकर नहीं है। ऊपर “झटपट स्टिकर” से एक बनाएँ।</string>
     <string name="sticker_add_alone">सिर्फ़ यह स्टिकर WhatsApp में जोड़ें</string>
     <string name="sticker_add_alone_business">सिर्फ़ यह स्टिकर WhatsApp Business में जोड़ें</string>
+    <string name="select_stickers">स्टिकर चुनें</string>
+    <string name="selection_count">%1$d चुने गए</string>
+    <string name="selection_all">सभी</string>
+    <string name="selection_move">मूव करें</string>
+    <string name="selection_add_whatsapp">WhatsApp में जोड़ें</string>
+    <string name="selection_pack_name">नए पैक का नाम</string>
+    <string name="selection_delete_title">%1$d स्टिकर हटाएं?</string>
+    <string name="selection_delete_text">इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="sticker_move">दूसरे पैक में ले जाएं</string>
+    <string name="transfer_title">पैक चुनें</string>
+    <string name="transfer_copy">कॉपी करें</string>
+    <string name="transfer_full">पर्याप्त जगह नहीं है</string>
+    <string name="transfer_none">कोई दूसरा पैक नहीं है। पहले एक नया पैक बनाएं।</string>
 </resources>

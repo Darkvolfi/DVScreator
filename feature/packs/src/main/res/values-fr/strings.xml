@@ -10,7 +10,7 @@
     <string name="packs_empty">Aucun pack pour l’instant. Créez-en un et ajoutez-y des photos, des vidéos ou des GIF.</string>
     <string name="packs_count">%1$d / %2$d stickers</string>
 
-    <string name="pack_rules">%1$d stickers · WhatsApp en exige %2$d à %3$d. Touchez un sticker pour choisir des emojis ou le supprimer.</string>
+    <string name="pack_rules">%1$d stickers · WhatsApp en exige %2$d à %3$d. Touchez un sticker pour choisir des emojis ou le supprimer. Maintenez et faites glisser pour réorganiser.</string>
     <string name="pack_add_sticker">Ajouter photo / vidéo / GIF</string>
     <string name="pack_working">Préparation du sticker… (%1$d restants — les vidéos peuvent prendre 5 à 30 s)</string>
     <string name="pack_add_failed">Impossible d’ajouter le sticker : %1$s</string>
@@ -107,4 +107,17 @@
     <string name="quick_empty">Aucun sticker rapide pour l’instant. Créez-en un avec « Sticker rapide » ci-dessus.</string>
     <string name="sticker_add_alone">Ajouter uniquement ce sticker à WhatsApp</string>
     <string name="sticker_add_alone_business">Ajouter uniquement ce sticker à WhatsApp Business</string>
+    <string name="select_stickers">Sélectionner des autocollants</string>
+    <string name="selection_count">%1$d sélectionné(s)</string>
+    <string name="selection_all">Tout</string>
+    <string name="selection_move">Déplacer</string>
+    <string name="selection_add_whatsapp">Ajouter à WhatsApp</string>
+    <string name="selection_pack_name">Nom du nouveau pack</string>
+    <string name="selection_delete_title">Supprimer %1$d autocollants ?</string>
+    <string name="selection_delete_text">Cette action est irréversible.</string>
+    <string name="sticker_move">Déplacer vers un autre pack</string>
+    <string name="transfer_title">Choisir un pack</string>
+    <string name="transfer_copy">Copier</string>
+    <string name="transfer_full">Pas assez d\'espace</string>
+    <string name="transfer_none">Il n\'y a pas d\'autre pack. Crée d\'abord un nouveau pack.</string>
 </resources>

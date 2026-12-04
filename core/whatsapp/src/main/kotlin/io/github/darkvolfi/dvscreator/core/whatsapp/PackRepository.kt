@@ -37,7 +37,9 @@ class PackRepository(context: Context) {
 
     fun store(): PackStore = store
 
-    suspend fun createPack(name: String): PackManifest = edit {
+    suspend fun createPack(name: String): PackManifest = edit { newPack(name) }
+
+    private fun newPack(name: String): PackManifest {
         val pack = PackManifest(
             identifier = "wsc_" + UUID.randomUUID().toString().replace("-", "").take(12),
             name = name.trim().take(WhatsAppLimits.MAX_TEXT_LENGTH),
@@ -48,7 +50,43 @@ class PackRepository(context: Context) {
             createdAt = System.currentTimeMillis(),
         )
         store.saveManifest(pack)
-        pack
+        return pack
+    }
+
+    /**
+     * [files] stickerlarını [toPack] paketine kopyalar; [move] ise kaynaktan kaldırır.
+     * Boşalan hızlı paket silinir (hızlı sekmede boş kutu kalmasın).
+     */
+    suspend fun transfer(fromPack: String, files: List<String>, toPack: String, move: Boolean) = edit {
+        transferLocked(fromPack, files, toPack, move)
+    }
+
+    /** Seçilen stickerların kopyasıyla yeni paket açar (WhatsApp'a ayrı paket olarak eklemek için). */
+    suspend fun packFrom(fromPack: String, files: List<String>, name: String): PackManifest = edit {
+        val pack = newPack(name)
+        transferLocked(fromPack, files, pack.identifier, move = false)
+        checkNotNull(store.pack(pack.identifier))
+    }
+
+    private fun transferLocked(fromPack: String, files: List<String>, toPack: String, move: Boolean) {
+        val from = checkNotNull(store.pack(fromPack)) { res.getString(R.string.pack_not_found) }
+        val to = checkNotNull(store.pack(toPack)) { res.getString(R.string.pack_not_found) }
+        val entries = from.stickers.filter { it.imageFile in files }
+        check(to.stickers.size + entries.size <= WhatsAppLimits.PACK_MAX_STICKERS) { res.getString(R.string.pack_full, WhatsAppLimits.PACK_MAX_STICKERS) }
+        val added = entries.map { e ->
+            val id = UUID.randomUUID().toString().replace("-", "").take(12)
+            store.writeFile(toPack, "s_$id.webp", checkNotNull(store.readFile(fromPack, e.imageFile)) { res.getString(R.string.pack_not_found) })
+            // Taşımada orijinal kaynak yeni pakete geçer; kopyada iki paket aynı dosyayı silmesin diye ayrı kopya
+            val source = if (move) e.sourceFile else e.sourceFile?.let { name ->
+                val src = File(sourcesDir, name)
+                if (!src.isFile) null else "$id.${src.extension}".also { src.copyTo(File(sourcesDir, it)) }
+            }
+            e.copy(imageFile = "s_$id.webp", sourceFile = source)
+        }
+        if (added.isEmpty()) return
+        if (to.stickers.isEmpty()) store.readFile(toPack, added.first().imageFile)?.let { store.writeFile(toPack, TRAY_FILE, StickerFactory.trayIcon(it)) }
+        store.saveManifest(to.copy(stickers = to.stickers + added, imageDataVersion = to.imageDataVersion + 1))
+        if (move) dropLocked(from, entries.toSet(), deleteSources = false)
     }
 
     /**
@@ -199,19 +237,42 @@ class PackRepository(context: Context) {
         }
     }
 
-    suspend fun removeSticker(packId: String, imageFile: String) = edit {
+    suspend fun removeSticker(packId: String, imageFile: String) = removeStickers(packId, listOf(imageFile))
+
+    suspend fun removeStickers(packId: String, files: List<String>) = edit {
         val pack = store.pack(packId) ?: return@edit
-        val entry = pack.stickers.firstOrNull { it.imageFile == imageFile } ?: return@edit
-        val remaining = pack.stickers - entry
-        store.deleteFile(packId, imageFile)
-        entry.sourceFile?.let { File(sourcesDir, it).delete() }
-        // Simge ilk stickerdan üretilir; ilk sticker silindiyse yenisinden üret
-        if (pack.stickers.firstOrNull() == entry) {
+        dropLocked(pack, pack.stickers.filter { it.imageFile in files }.toSet(), deleteSources = true)
+    }
+
+    private fun dropLocked(pack: PackManifest, entries: Set<StickerEntry>, deleteSources: Boolean) {
+        if (entries.isEmpty()) return
+        val packId = pack.identifier
+        val remaining = pack.stickers - entries
+        for (e in entries) {
+            store.deleteFile(packId, e.imageFile)
+            if (deleteSources) e.sourceFile?.let { File(sourcesDir, it).delete() }
+        }
+        if (remaining.isEmpty() && packId.startsWith(QUICK_PREFIX)) { store.deletePack(packId); return }
+        // Simge ilk stickerdan üretilir; ilk sticker gittiyse yenisinden üret
+        if (pack.stickers.first() in entries) {
             remaining.firstOrNull()?.let { store.readFile(packId, it.imageFile) }
                 ?.let { store.writeFile(packId, TRAY_FILE, StickerFactory.trayIcon(it)) }
                 ?: store.deleteFile(packId, TRAY_FILE)
         }
         store.saveManifest(pack.copy(stickers = remaining, imageDataVersion = pack.imageDataVersion + 1))
+    }
+
+    /** Stickerların sırasını değiştirir. Simge ilk stickerdan üretildiği için baştaki değişirse simge de yenilenir. */
+    suspend fun reorder(packId: String, order: List<String>) = edit {
+        val pack = store.pack(packId) ?: return@edit
+        val byFile = pack.stickers.associateBy { it.imageFile }
+        // Sürüklerken arada eklenen ya da silinen olabilir: listede olmayanlar sona
+        val stickers = order.mapNotNull { byFile[it] } + pack.stickers.filter { it.imageFile !in order }
+        if (stickers == pack.stickers) return@edit
+        if (stickers.first() != pack.stickers.first()) {
+            store.readFile(packId, stickers.first().imageFile)?.let { store.writeFile(packId, TRAY_FILE, StickerFactory.trayIcon(it)) }
+        }
+        store.saveManifest(pack.copy(stickers = stickers, imageDataVersion = pack.imageDataVersion + 1))
     }
 
     suspend fun setEmojis(packId: String, imageFile: String, emojis: List<String>) = edit {
@@ -246,6 +307,16 @@ class PackRepository(context: Context) {
     private fun notifyWhatsApp() {
         val authority = StickerContentProvider.authorityFor(appContext.packageName)
         appContext.contentResolver.notifyChange(Uri.parse("content://$authority/metadata"), null)
+    }
+
+    /** Tüm paketleri tek zip olarak [out]'a yazar (bkz. [PackBackup]). @return paket sayısı */
+    suspend fun exportBackup(out: java.io.OutputStream): Int = edit {
+        PackBackup.export(File(appContext.filesDir, PackBackup.PACKS_DIR), sourcesDir, out)
+    }
+
+    /** Yedeği mevcut paketlerin yanına ekler; hiçbir şey silinmez ya da ezilmez. @return eklenen paket sayısı */
+    suspend fun importBackup(input: java.io.InputStream): Int = edit {
+        PackBackup.import(input, File(appContext.filesDir, PackBackup.PACKS_DIR), sourcesDir, File(appContext.cacheDir, "backup_import"))
     }
 
     companion object {

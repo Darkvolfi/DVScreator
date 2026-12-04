@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">Yedekleme</string>
+    <string name="backup_text">Tüm paketlerini tek dosyaya kaydet; örneğin telefon değiştirmeden ya da uygulamayı yeniden kurmadan önce. Geri yükleme paketleri mevcutların yanına ekler; hiçbir şey silinmez ya da değiştirilmez.</string>
+    <string name="backup_save">Yedeği kaydet</string>
+    <string name="backup_restore">Yedeği geri yükle</string>
+    <string name="backup_saving">Kaydediliyor…</string>
+    <string name="backup_restoring">Geri yükleniyor…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Yedek kaydedildi: %d paket.</item>
+        <item quantity="other">Yedek kaydedildi: %d paket.</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d paket geri yüklendi.</item>
+        <item quantity="other">%d paket geri yüklendi.</item>
+    </plurals>
+    <string name="backup_not_a_backup">Bu dosya bir DVScreator yedeği değil.</string>
+    <string name="backup_failed">Yedekleme başarısız: %s</string>
+</resources>

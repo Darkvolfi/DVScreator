@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_backup">बैकअप</string>
+    <string name="backup_text">अपने सभी पैक एक फ़ाइल में सहेजें, उदाहरण के लिए फ़ोन बदलने या फिर से इंस्टॉल करने से पहले। रीस्टोर करने से पैक आपके मौजूदा पैक के साथ जुड़ जाते हैं; कुछ भी हटाया या बदला नहीं जाता।</string>
+    <string name="backup_save">बैकअप सहेजें</string>
+    <string name="backup_restore">बैकअप रीस्टोर करें</string>
+    <string name="backup_saving">सहेजा जा रहा है…</string>
+    <string name="backup_restoring">रीस्टोर हो रहा है…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">बैकअप सहेजा गया: %d पैक।</item>
+        <item quantity="other">बैकअप सहेजा गया: %d पैक।</item>
+    </plurals>
+    <plurals name="backup_restored">
+        <item quantity="one">%d पैक रीस्टोर किया गया।</item>
+        <item quantity="other">%d पैक रीस्टोर किए गए।</item>
+    </plurals>
+    <string name="backup_not_a_backup">यह फ़ाइल DVScreator बैकअप नहीं है।</string>
+    <string name="backup_failed">बैकअप विफल: %s</string>
+</resources>
