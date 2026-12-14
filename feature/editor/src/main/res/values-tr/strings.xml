@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Nesneye otur</string>
     <string name="editor_trim_title">Süre</string>
     <string name="editor_lasso_snap_hint">Yapay zekâ kesimi konunun kenarına oturtur. Kapalıyken tam çizdiğin yerden keser.</string>
+    <string name="sound_title">Ses</string>
+    <string name="sound_hint">WhatsApp\'ta stickera dokununca çalar (güncel WhatsApp gerekir).</string>
+    <string name="sound_none_option">Ses yok</string>
+    <string name="sound_video">Videonun sesi</string>
+    <string name="sound_file">Ses dosyası</string>
+    <string name="sound_video_hint">Seçilen kısmın sesi (%1$s sn) eklenir.</string>
+    <string name="sound_pick_other">Başka dosya seç</string>
+    <string name="sound_start">Başlangıç</string>
+    <string name="sound_length">Uzunluk</string>
+    <string name="sound_range">%1$s–%2$s sn</string>
+    <string name="sound_play">Dinle</string>
+    <string name="sound_stop">Durdur</string>
 </resources>

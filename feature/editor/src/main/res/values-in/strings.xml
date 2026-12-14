@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Paskan ke objek</string>
     <string name="editor_trim_title">Durasi</string>
     <string name="editor_lasso_snap_hint">AI menyesuaikan potongan ke tepi objek. Nonaktif: memotong tepat di sepanjang garis Anda.</string>
+    <string name="sound_title">Suara</string>
+    <string name="sound_hint">Diputar saat seseorang mengetuk stiker di WhatsApp (perlu WhatsApp terbaru).</string>
+    <string name="sound_none_option">Tanpa suara</string>
+    <string name="sound_video">Suara video</string>
+    <string name="sound_file">File audio</string>
+    <string name="sound_video_hint">Suara bagian yang dipilih (%1$s dtk) ditambahkan.</string>
+    <string name="sound_pick_other">Pilih file lain</string>
+    <string name="sound_start">Mulai</string>
+    <string name="sound_length">Durasi</string>
+    <string name="sound_range">%1$s–%2$s dtk</string>
+    <string name="sound_play">Dengarkan</string>
+    <string name="sound_stop">Berhenti</string>
 </resources>

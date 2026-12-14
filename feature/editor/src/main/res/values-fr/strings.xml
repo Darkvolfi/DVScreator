@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Aligner sur le sujet</string>
     <string name="editor_trim_title">Durée</string>
     <string name="editor_lasso_snap_hint">L’IA adapte la découpe aux contours du sujet. Désactivé : découpe exactement le long de votre tracé.</string>
+    <string name="sound_title">Son</string>
+    <string name="sound_hint">Joue quand quelqu\'un appuie sur le sticker dans WhatsApp (nécessite un WhatsApp récent).</string>
+    <string name="sound_none_option">Sans son</string>
+    <string name="sound_video">Son de la vidéo</string>
+    <string name="sound_file">Fichier audio</string>
+    <string name="sound_video_hint">Le son de la partie sélectionnée (%1$s s) est ajouté.</string>
+    <string name="sound_pick_other">Choisir un autre fichier</string>
+    <string name="sound_start">Début</string>
+    <string name="sound_length">Durée</string>
+    <string name="sound_range">%1$s–%2$s s</string>
+    <string name="sound_play">Écouter</string>
+    <string name="sound_stop">Arrêter</string>
 </resources>

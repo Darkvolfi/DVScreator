@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Ajustar ao objeto</string>
     <string name="editor_trim_title">Duração</string>
     <string name="editor_lasso_snap_hint">A IA ajusta o corte às bordas do objeto. Desativado: corta exatamente pela sua linha.</string>
+    <string name="sound_title">Som</string>
+    <string name="sound_hint">Toca quando alguém toca na figurinha no WhatsApp (precisa de WhatsApp recente).</string>
+    <string name="sound_none_option">Sem som</string>
+    <string name="sound_video">Som do vídeo</string>
+    <string name="sound_file">Arquivo de áudio</string>
+    <string name="sound_video_hint">O som da parte selecionada (%1$s s) é adicionado.</string>
+    <string name="sound_pick_other">Escolher outro arquivo</string>
+    <string name="sound_start">Início</string>
+    <string name="sound_length">Duração</string>
+    <string name="sound_range">%1$s–%2$s s</string>
+    <string name="sound_play">Ouvir</string>
+    <string name="sound_stop">Parar</string>
 </resources>

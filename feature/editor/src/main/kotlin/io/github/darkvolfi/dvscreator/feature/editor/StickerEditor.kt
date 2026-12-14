@@ -100,6 +100,7 @@ import io.github.darkvolfi.dvscreator.core.imaging.toArgbImage
 import io.github.darkvolfi.dvscreator.core.model.EditRecipe
 import io.github.darkvolfi.dvscreator.core.model.MaskStroke
 import io.github.darkvolfi.dvscreator.core.model.TextLayer
+import io.github.darkvolfi.dvscreator.core.model.SoundRecipe
 import io.github.darkvolfi.dvscreator.core.model.TrimRange
 import io.github.darkvolfi.dvscreator.core.segmentation.BackgroundRemover
 import io.github.darkvolfi.dvscreator.core.segmentation.PhotoBackgroundRemover
@@ -209,6 +210,7 @@ fun StickerEditor(
     var outline by remember(uri) { mutableStateOf(0) }
     var outlineColor by remember(uri) { mutableStateOf(0xFFFFFFFF.toInt()) }
     var texts by remember(uri) { mutableStateOf<List<TextLayer>>(emptyList()) }
+    var sound by remember(uri) { mutableStateOf<SoundRecipe?>(null) }
     var selectedText by remember(uri) { mutableStateOf<Int?>(null) }
     // Açık yazı penceresi: -1 yeni yazı, ≥0 düzenlenen yazı
     var textDialog by remember(uri) { mutableStateOf<Int?>(null) }
@@ -674,6 +676,13 @@ fun StickerEditor(
                     Text(stringResource(R.string.editor_margin), style = MaterialTheme.typography.bodySmall)
                     Slider(value = margin.toFloat(), valueRange = 0f..MAX_MARGIN.toFloat(), steps = MAX_MARGIN / 4 - 1, onValueChange = { margin = it.roundToInt() }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                 }
+                SoundSection(
+                    source = uri,
+                    isVideo = isVideo,
+                    videoSelectionMs = currentRange?.let { (it.endInclusive - it.start).roundToInt() },
+                    sound = sound,
+                    onSound = { sound = it },
+                )
             }
         }
         if (emojiDialog) {
@@ -741,6 +750,7 @@ fun StickerEditor(
                         marginPx = margin,
                         outlinePx = outline,
                         outlineArgb = outlineColor,
+                        sound = sound,
                     ),
                 )
             }) { Text(stringResource(R.string.editor_confirm)) }

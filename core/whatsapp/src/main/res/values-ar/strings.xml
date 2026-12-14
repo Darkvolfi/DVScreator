@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">تعذّر التحويل</string>
     <string name="import_reason_too_big">%1$d كيلوبايت</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: تعذّرت قراءة الصوت.</string>
+    <string name="validate_sound_long">%1$s: الصوت أطول من %2$d ثانية.</string>
+    <string name="sound_none">الملف المحدد لا يحتوي على صوت.</string>
 </resources>

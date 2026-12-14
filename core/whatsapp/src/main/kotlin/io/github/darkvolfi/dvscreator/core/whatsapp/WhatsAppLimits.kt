@@ -26,6 +26,10 @@ object WhatsAppLimits {
     const val ANIMATED_MIN_FRAMES = 2
     const val MAX_TEXT_LENGTH = 128
 
+    /** Sticker sesi (WhatsApp 2.26.48.10+, 2026-12): Opus/Ogg ya da AAC/M4A; tek ses kuralı geçemezse paket reddedilir. */
+    const val SOUND_MAX_BYTES = 1_000_000
+    const val SOUND_MAX_DURATION_MS = 10_000
+
     const val WHATSAPP_PACKAGE = "com.whatsapp"
     const val WHATSAPP_BUSINESS_PACKAGE = "com.whatsapp.w4b"
     const val ENABLE_STICKER_PACK_ACTION = "com.whatsapp.intent.action.ENABLE_STICKER_PACK"

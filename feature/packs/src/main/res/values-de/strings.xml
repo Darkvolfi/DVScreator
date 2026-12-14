@@ -120,4 +120,5 @@
     <string name="transfer_copy">Kopieren</string>
     <string name="transfer_full">Nicht genug Platz</string>
     <string name="transfer_none">Es gibt kein anderes Paket. Erstelle zuerst ein neues Paket.</string>
+    <string name="sticker_remove_sound">Ton entfernen</string>
 </resources>

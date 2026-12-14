@@ -120,4 +120,5 @@
     <string name="transfer_copy">Kopyala</string>
     <string name="transfer_full">Yer yok</string>
     <string name="transfer_none">Başka paket yok. Önce yeni bir paket oluştur.</string>
+    <string name="sticker_remove_sound">Sesi kaldır</string>
 </resources>

@@ -120,4 +120,5 @@
     <string name="transfer_copy">Salin</string>
     <string name="transfer_full">Ruang tidak cukup</string>
     <string name="transfer_none">Tidak ada paket lain. Buat paket baru terlebih dahulu.</string>
+    <string name="sticker_remove_sound">Hapus suara</string>
 </resources>

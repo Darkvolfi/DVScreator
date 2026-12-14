@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Привязка к объекту</string>
     <string name="editor_trim_title">Длина</string>
     <string name="editor_lasso_snap_hint">ИИ подгоняет вырез под границы объекта. Выкл.: режет точно по вашей линии.</string>
+    <string name="sound_title">Звук</string>
+    <string name="sound_hint">Воспроизводится при нажатии на стикер в WhatsApp (нужен свежий WhatsApp).</string>
+    <string name="sound_none_option">Без звука</string>
+    <string name="sound_video">Звук видео</string>
+    <string name="sound_file">Аудиофайл</string>
+    <string name="sound_video_hint">Добавляется звук выбранного фрагмента (%1$s с).</string>
+    <string name="sound_pick_other">Выбрать другой файл</string>
+    <string name="sound_start">Начало</string>
+    <string name="sound_length">Длина</string>
+    <string name="sound_range">%1$s–%2$s с</string>
+    <string name="sound_play">Прослушать</string>
+    <string name="sound_stop">Стоп</string>
 </resources>

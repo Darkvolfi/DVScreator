@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Snap to subject</string>
     <string name="editor_trim_title">Length</string>
     <string name="editor_lasso_snap_hint">The AI fits the cut to the subject’s edges. Off: cuts exactly along your line.</string>
+    <string name="sound_title">Sound</string>
+    <string name="sound_hint">Plays when someone taps the sticker in WhatsApp (needs a recent WhatsApp).</string>
+    <string name="sound_none_option">No sound</string>
+    <string name="sound_video">Video sound</string>
+    <string name="sound_file">Audio file</string>
+    <string name="sound_video_hint">The sound of the selected part (%1$s s) is added.</string>
+    <string name="sound_pick_other">Choose another file</string>
+    <string name="sound_start">Start</string>
+    <string name="sound_length">Length</string>
+    <string name="sound_range">%1$s–%2$s s</string>
+    <string name="sound_play">Listen</string>
+    <string name="sound_stop">Stop</string>
 </resources>

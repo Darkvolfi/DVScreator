@@ -121,4 +121,5 @@
     <string name="transfer_copy">Copy</string>
     <string name="transfer_full">Not enough room</string>
     <string name="transfer_none">There is no other pack. Create a new pack first.</string>
+    <string name="sticker_remove_sound">Remove sound</string>
 </resources>

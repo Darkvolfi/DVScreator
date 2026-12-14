@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">बदला नहीं जा सका</string>
     <string name="import_reason_too_big">%1$d KB</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: ध्वनि पढ़ी नहीं जा सकती.</string>
+    <string name="validate_sound_long">%1$s: ध्वनि %2$d सेकंड से लंबी है.</string>
+    <string name="sound_none">चयनित फ़ाइल में कोई ध्वनि नहीं है.</string>
 </resources>

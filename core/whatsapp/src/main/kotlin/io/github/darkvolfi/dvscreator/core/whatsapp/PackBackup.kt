@@ -56,7 +56,7 @@ object PackBackup {
         val sourcesDone = HashSet<String>()
         for (dir in packsRoot.listFiles().orEmpty().filter { it.isDirectory && isSafeName(it.name) }.sortedBy { it.name }) {
             val manifest = readManifest(File(dir, MANIFEST)) ?: continue
-            val files = (listOf(manifest.trayImageFile) + manifest.stickers.map { it.imageFile }).distinct()
+            val files = (listOf(manifest.trayImageFile) + manifest.stickers.flatMap { listOfNotNull(it.imageFile, it.soundFile) }).distinct()
             addFile(zip, "$PACKS_DIR/${dir.name}/$MANIFEST", File(dir, MANIFEST))
             for (f in files) if (isSafeName(f)) addFile(zip, "$PACKS_DIR/${dir.name}/$f", File(dir, f))
             for (s in manifest.stickers.mapNotNull { it.sourceFile }) {
@@ -117,14 +117,16 @@ object PackBackup {
         var added = 0
         for (dir in File(tmpDir, PACKS_DIR).listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }) {
             val manifest = readManifest(File(dir, MANIFEST)) ?: continue
-            if (!isSafeName(manifest.trayImageFile) || manifest.stickers.any { !isSafeName(it.imageFile) }) continue
+            if (!isSafeName(manifest.trayImageFile) || manifest.stickers.any { !isSafeName(it.imageFile) || it.soundFile?.let(::isSafeName) == false }) continue
+            // Dosyası eksik ses düşürülür (WhatsApp okunamayan ses yüzünden bütün paketi reddeder)
             val stickers = manifest.stickers.filter { File(dir, it.imageFile).isFile }
+                .map { s -> if (s.soundFile != null && !File(dir, s.soundFile).isFile) s.copy(soundFile = null) else s }
             val hasTray = File(dir, manifest.trayImageFile).isFile
             if (stickers.isNotEmpty() && !hasTray) continue
 
             val id = freeIdentifier(dir.name, packsRoot)
             val target = File(packsRoot, id).apply { mkdirs() }
-            for (f in (listOf(manifest.trayImageFile) + stickers.map { it.imageFile }).distinct()) {
+            for (f in (listOf(manifest.trayImageFile) + stickers.flatMap { listOfNotNull(it.imageFile, it.soundFile) }).distinct()) {
                 val src = File(dir, f)
                 if (src.isFile) src.copyTo(File(target, f), overwrite = true)
             }

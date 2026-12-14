@@ -53,7 +53,7 @@ sealed interface QuickState {
     data class Editing(val source: StickerSource) : QuickState
     data class Working(val progress: StickerFactory.Progress?) : QuickState
     /** [packId]: eklendiği hızlı paket (henüz eklenmediyse null). */
-    data class Done(val sticker: CreatedSticker, val recipe: EditRecipe, val packId: String? = null) : QuickState
+    data class Done(val sticker: CreatedSticker, val recipe: EditRecipe, val packId: String? = null, val sound: ByteArray? = null) : QuickState
     data class Failed(val error: String) : QuickState
 }
 
@@ -195,9 +195,10 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
         launchSafely {
             processing.withLock {
                 _quick.value = runCatching {
-                    repository.createLoose(source.uri, source.mimeType, recipe) { p -> _quick.update { if (it is QuickState.Working) QuickState.Working(p) else it } }
+                    val sound = repository.encodeSound(source.uri, recipe)
+                    repository.createLoose(source.uri, source.mimeType, recipe) { p -> _quick.update { if (it is QuickState.Working) QuickState.Working(p) else it } } to sound
                 }.fold(
-                    onSuccess = { QuickState.Done(it, recipe) },
+                    onSuccess = { (sticker, sound) -> QuickState.Done(sticker, recipe, sound = sound) },
                     onFailure = { e -> Log.e(TAG, "tek sticker üretilemedi", e); QuickState.Failed(errorText(e)) },
                 )
             }
@@ -209,7 +210,7 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
         val done = _quick.value as? QuickState.Done ?: return
         if (done.packId != null) return
         launchSafely {
-            val pack = repository.createQuickPack(done.sticker.webp, done.recipe, baseName)
+            val pack = repository.createQuickPack(done.sticker.webp, done.recipe, baseName, sound = done.sound)
             _quick.update { if (it === done) done.copy(packId = pack.identifier) else it }
             onAdded(pack)
         }
@@ -225,7 +226,8 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
         val pack = packs.value.firstOrNull { it.identifier == packId } ?: return@launchSafely
         val entry = pack.stickers.firstOrNull { it.imageFile == imageFile } ?: return@launchSafely
         val bytes = repository.stickerBytes(packId, imageFile) ?: return@launchSafely
-        onCreated(repository.createQuickPack(bytes, entry.recipe, baseName, entry.emojis, pack.animated))
+        val sound = entry.soundFile?.let { repository.stickerBytes(packId, it) }
+        onCreated(repository.createQuickPack(bytes, entry.recipe, baseName, entry.emojis, pack.animated, sound))
     }
 
     /** WhatsApp'tan içe aktarma sonucu (paket kimliği → eklenen sayı, reddedilenler). */
@@ -333,6 +335,8 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
     /** Seçilenlerden yeni paket açar; ardından [onCreated] ile WhatsApp'a ekleme başlatılır. */
     fun packFrom(fromPack: String, files: List<String>, name: String, onCreated: (PackManifest) -> Unit) =
         launchSafely { onCreated(repository.packFrom(fromPack, files, name)) }
+
+    fun removeSound(packId: String, imageFile: String) = launchSafely { repository.removeSound(packId, imageFile) }
 
     fun reorder(packId: String, order: List<String>) = launchSafely { repository.reorder(packId, order) }
     fun setEmojis(packId: String, imageFile: String, emojis: List<String>) =

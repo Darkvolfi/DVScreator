@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">Am Motiv ausrichten</string>
     <string name="editor_trim_title">Länge</string>
     <string name="editor_lasso_snap_hint">Die KI passt den Schnitt an die Kanten des Motivs an. Aus: schneidet exakt an deiner Linie entlang.</string>
+    <string name="sound_title">Ton</string>
+    <string name="sound_hint">Wird abgespielt, wenn jemand in WhatsApp auf den Sticker tippt (erfordert aktuelles WhatsApp).</string>
+    <string name="sound_none_option">Kein Ton</string>
+    <string name="sound_video">Videoton</string>
+    <string name="sound_file">Audiodatei</string>
+    <string name="sound_video_hint">Der Ton des gewählten Teils (%1$s s) wird hinzugefügt.</string>
+    <string name="sound_pick_other">Andere Datei wählen</string>
+    <string name="sound_start">Start</string>
+    <string name="sound_length">Länge</string>
+    <string name="sound_range">%1$s–%2$s s</string>
+    <string name="sound_play">Anhören</string>
+    <string name="sound_stop">Stopp</string>
 </resources>

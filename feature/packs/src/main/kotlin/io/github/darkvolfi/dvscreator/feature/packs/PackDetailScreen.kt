@@ -354,6 +354,7 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
                     sticker.emojis.joinToString(""),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                 )
+                if (sticker.soundFile != null) Text("🔊", modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
                 if (selecting) Checkbox(
                     checked = isSelected,
                     onCheckedChange = null,
@@ -447,6 +448,7 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
             onSave = { vm.repository.stickerBytes(pack.identifier, sticker.imageFile)?.let { saveToGallery(context, it) } },
             whatsApps = whatsApps,
             onMove = { editing = null; transferring = listOf(sticker.imageFile) },
+            onRemoveSound = if (sticker.soundFile != null) ({ vm.removeSound(pack.identifier, sticker.imageFile); editing = null }) else null,
             onAddAlone = { pkg ->
                 editing = null
                 vm.quickPackFromSticker(pack.identifier, sticker.imageFile, quickName) { addAlone(it, pkg) }
@@ -559,6 +561,8 @@ private fun StickerDialog(
     onAddAlone: (String) -> Unit,
     /** Başka pakete taşı ya da kopyala. */
     onMove: () -> Unit,
+    /** Stickerın sesi varsa kaldırır; sessizse null. */
+    onRemoveSound: (() -> Unit)?,
 ) {
     var selected by remember { mutableStateOf(sticker.emojis) }
     AlertDialog(
@@ -600,6 +604,7 @@ private fun StickerDialog(
                     }
                 }
                 OutlinedButton(onClick = onMove) { Text(stringResource(R.string.sticker_move)) }
+                onRemoveSound?.let { OutlinedButton(onClick = it) { Text(stringResource(R.string.sticker_remove_sound)) } }
                 if (StickerShare.canSaveToGallery) OutlinedButton(onClick = onSave) { Text(stringResource(R.string.save_to_gallery)) }
             }
         },

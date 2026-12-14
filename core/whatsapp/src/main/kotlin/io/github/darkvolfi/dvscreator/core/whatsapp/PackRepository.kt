@@ -5,6 +5,7 @@ import android.net.Uri
 import android.webkit.MimeTypeMap
 import io.github.darkvolfi.dvscreator.core.imaging.CreatedSticker
 import io.github.darkvolfi.dvscreator.core.imaging.StickerFactory
+import io.github.darkvolfi.dvscreator.core.imaging.StickerSound
 import io.github.darkvolfi.dvscreator.core.model.EditRecipe
 import io.github.darkvolfi.dvscreator.core.segmentation.PhotoBackgroundRemover
 import io.github.darkvolfi.dvscreator.core.segmentation.VideoBackgroundRemover
@@ -81,7 +82,8 @@ class PackRepository(context: Context) {
                 val src = File(sourcesDir, name)
                 if (!src.isFile) null else "$id.${src.extension}".also { src.copyTo(File(sourcesDir, it)) }
             }
-            e.copy(imageFile = "s_$id.webp", sourceFile = source)
+            val sound = e.soundFile?.let { store.readFile(fromPack, it) }?.let { bytes -> "s_$id.opus".also { store.writeFile(toPack, it, bytes) } }
+            e.copy(imageFile = "s_$id.webp", sourceFile = source, soundFile = sound)
         }
         if (added.isEmpty()) return
         if (to.stickers.isEmpty()) store.readFile(toPack, added.first().imageFile)?.let { store.writeFile(toPack, TRAY_FILE, StickerFactory.trayIcon(it)) }
@@ -110,13 +112,16 @@ class PackRepository(context: Context) {
                 appContext.contentResolver.openInputStream(source)?.use { input -> sourceFile.outputStream().use { input.copyTo(it) } }
                     ?: error(res.getString(R.string.file_open_failed))
             }
+            // Ses önce: kısa sürer, hata verirse uzun video işlemesi boşa gitmez
+            val sound = encodeSound(Uri.fromFile(sourceFile), recipe)
             val created = produce(sourceFile, mimeType, recipe, onProgress)
             edit {
                 val pack = checkRoom(packId)
                 val fileName = "s_$id.webp"
                 store.writeFile(packId, fileName, created.webp)
+                val soundName = sound?.let { "s_$id.opus".also { name -> store.writeFile(packId, name, it) } }
                 val updated = pack.copy(
-                    stickers = pack.stickers + StickerEntry(fileName, listOf(DEFAULT_EMOJI), sourceFile = sourceFile.name, recipe = recipe),
+                    stickers = pack.stickers + StickerEntry(fileName, listOf(DEFAULT_EMOJI), sourceFile = sourceFile.name, recipe = recipe, soundFile = soundName),
                     imageDataVersion = pack.imageDataVersion + 1,
                 )
                 if (pack.stickers.isEmpty()) store.writeFile(packId, TRAY_FILE, StickerFactory.trayIcon(created.webp))
@@ -128,6 +133,32 @@ class PackRepository(context: Context) {
             sourceFile.delete()
             throw e
         }
+    }
+
+    /**
+     * Tarifteki sesi Opus/Ogg olarak üretir: videonun kendi sesi ([video], kesme aralığından) ya da seçilen ses dosyası.
+     * Ses istenmediyse ya da cihaz desteklemiyorsa null. Ses istendi ama kaynakta ses yoksa hata (kullanıcı bilsin).
+     */
+    suspend fun encodeSound(video: Uri, recipe: EditRecipe): ByteArray? {
+        val s = recipe.sound ?: return null
+        if (!StickerSound.isSupported) return null
+        val max = WhatsAppLimits.SOUND_MAX_DURATION_MS.toLong()
+        val bytes = if (s.sourceUri == null) {
+            val trim = recipe.trim
+            StickerSound.encode(appContext, video, (trim?.startMs ?: 0).toLong(), minOf((trim?.durationMs ?: Int.MAX_VALUE).toLong(), max))
+        } else {
+            StickerSound.encode(appContext, Uri.parse(s.sourceUri), s.startMs.toLong(), minOf(s.durationMs.toLong(), max))
+        }
+        return checkNotNull(bytes) { res.getString(R.string.sound_none) }
+    }
+
+    /** Stickerın sesini kaldırır. */
+    suspend fun removeSound(packId: String, imageFile: String) = edit {
+        val pack = store.pack(packId) ?: return@edit
+        val entry = pack.stickers.firstOrNull { it.imageFile == imageFile } ?: return@edit
+        entry.soundFile?.let { store.deleteFile(packId, it) }
+        val stickers = pack.stickers.map { if (it === entry) it.copy(soundFile = null, recipe = it.recipe.copy(sound = null)) else it }
+        store.saveManifest(pack.copy(stickers = stickers, imageDataVersion = pack.imageDataVersion + 1))
     }
 
     /** @return paket; yoksa ya da doluysa [IllegalStateException] (mesajı kullanıcıya gösterilir). */
@@ -163,20 +194,23 @@ class PackRepository(context: Context) {
     /** Tek stickerlık yeni paket açar ("[baseName] 1", "[baseName] 2"…); WhatsApp'a hemen eklenebilir. */
     suspend fun createQuickPack(
         webp: ByteArray, recipe: EditRecipe, baseName: String,
-        emojis: List<String> = listOf(DEFAULT_EMOJI), animated: Boolean = true,
+        emojis: List<String> = listOf(DEFAULT_EMOJI), animated: Boolean = true, sound: ByteArray? = null,
     ): PackManifest = edit {
         val n = store.packs().count { it.identifier.startsWith(QUICK_PREFIX) } + 1
-        val fileName = "s_" + UUID.randomUUID().toString().replace("-", "").take(12) + ".webp"
+        val id = UUID.randomUUID().toString().replace("-", "").take(12)
+        val fileName = "s_$id.webp"
+        val soundName = sound?.let { "s_$id.opus" }
         val pack = PackManifest(
             identifier = QUICK_PREFIX + UUID.randomUUID().toString().replace("-", "").take(8),
             name = "$baseName $n".take(WhatsAppLimits.MAX_TEXT_LENGTH),
             publisher = DEFAULT_PUBLISHER,
             trayImageFile = TRAY_FILE,
             animated = animated,
-            stickers = listOf(StickerEntry(fileName, emojis, recipe = recipe)),
+            stickers = listOf(StickerEntry(fileName, emojis, recipe = recipe, soundFile = soundName)),
             createdAt = System.currentTimeMillis(),
         )
         store.writeFile(pack.identifier, fileName, webp)
+        if (sound != null && soundName != null) store.writeFile(pack.identifier, soundName, sound)
         store.writeFile(pack.identifier, TRAY_FILE, StickerFactory.trayIcon(webp))
         store.saveManifest(pack)
         pack
@@ -250,6 +284,7 @@ class PackRepository(context: Context) {
         val remaining = pack.stickers - entries
         for (e in entries) {
             store.deleteFile(packId, e.imageFile)
+            e.soundFile?.let { store.deleteFile(packId, it) }
             if (deleteSources) e.sourceFile?.let { File(sourcesDir, it).delete() }
         }
         if (remaining.isEmpty() && packId.startsWith(QUICK_PREFIX)) { store.deletePack(packId); return }

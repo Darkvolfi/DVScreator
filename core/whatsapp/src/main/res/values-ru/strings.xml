@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">не удалось преобразовать</string>
     <string name="import_reason_too_big">%1$d КБ</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: не удалось прочитать звук.</string>
+    <string name="validate_sound_long">%1$s: звук длиннее %2$d с.</string>
+    <string name="sound_none">В выбранном файле нет звука.</string>
 </resources>

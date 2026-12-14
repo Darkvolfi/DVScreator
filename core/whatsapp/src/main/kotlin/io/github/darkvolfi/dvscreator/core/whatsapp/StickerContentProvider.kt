@@ -53,7 +53,14 @@ class StickerContentProvider : ContentProvider() {
         METADATA_CODE -> "vnd.android.cursor.dir/vnd.$authority.$METADATA"
         METADATA_SINGLE_CODE -> "vnd.android.cursor.item/vnd.$authority.$METADATA"
         STICKERS_CODE -> "vnd.android.cursor.dir/vnd.$authority.$STICKERS"
-        STICKERS_ASSET_CODE -> if (uri.lastPathSegment.orEmpty().endsWith(".png")) "image/png" else "image/webp"
+        STICKERS_ASSET_CODE -> uri.lastPathSegment.orEmpty().let { name ->
+            when {
+                name.endsWith(".png") -> "image/png"
+                name.endsWith(".opus") -> "audio/ogg"
+                name.endsWith(".m4a") -> "audio/mp4"
+                else -> "image/webp"
+            }
+        }
         else -> throw IllegalArgumentException("Bilinmeyen URI: $uri")
     }
 
@@ -83,8 +90,9 @@ class StickerContentProvider : ContentProvider() {
     }
 
     private fun stickersCursor(uri: Uri, pack: PackManifest?): Cursor {
-        val cursor = MatrixCursor(arrayOf("sticker_file_name", "sticker_emoji", "sticker_accessibility_text"))
-        pack?.stickers?.forEach { cursor.addRow(arrayOf<Any?>(it.imageFile, it.emojis.joinToString(","), it.accessibilityText)) }
+        // sticker_sound_file_name: sticker sesi (WhatsApp 2.26.48.10+; eski sürümler sütunu yok sayar)
+        val cursor = MatrixCursor(arrayOf("sticker_file_name", "sticker_emoji", "sticker_accessibility_text", "sticker_sound_file_name"))
+        pack?.stickers?.forEach { cursor.addRow(arrayOf<Any?>(it.imageFile, it.emojis.joinToString(","), it.accessibilityText, it.soundFile)) }
         cursor.setNotificationUri(requireNotNull(context).contentResolver, uri)
         return cursor
     }

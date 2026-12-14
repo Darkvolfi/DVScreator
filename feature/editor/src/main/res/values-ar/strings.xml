@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">محاذاة للعنصر</string>
     <string name="editor_trim_title">المدة</string>
     <string name="editor_lasso_snap_hint">يضبط الذكاء الاصطناعي القص على حواف العنصر. عند الإيقاف: يقص على خطك تمامًا.</string>
+    <string name="sound_title">الصوت</string>
+    <string name="sound_hint">يعمل عند النقر على الملصق في WhatsApp (يتطلب إصدارًا حديثًا من WhatsApp).</string>
+    <string name="sound_none_option">بدون صوت</string>
+    <string name="sound_video">صوت الفيديو</string>
+    <string name="sound_file">ملف صوتي</string>
+    <string name="sound_video_hint">يُضاف صوت الجزء المحدد (%1$s ث).</string>
+    <string name="sound_pick_other">اختر ملفًا آخر</string>
+    <string name="sound_start">البداية</string>
+    <string name="sound_length">المدة</string>
+    <string name="sound_range">%1$s–%2$s ث</string>
+    <string name="sound_play">استماع</string>
+    <string name="sound_stop">إيقاف</string>
 </resources>

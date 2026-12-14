@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">não foi possível converter</string>
     <string name="import_reason_too_big">%1$d KB</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: não foi possível ler o som.</string>
+    <string name="validate_sound_long">%1$s: o som tem mais de %2$d segundos.</string>
+    <string name="sound_none">O arquivo selecionado não tem som.</string>
 </resources>

@@ -52,4 +52,16 @@
     <string name="editor_lasso_snap">विषय पर फ़िट करें</string>
     <string name="editor_trim_title">लंबाई</string>
     <string name="editor_lasso_snap_hint">AI कट को विषय के किनारों पर फ़िट कर देता है। बंद होने पर: ठीक आपकी रेखा के अनुसार काटता है।</string>
+    <string name="sound_title">ध्वनि</string>
+    <string name="sound_hint">जब कोई WhatsApp में स्टिकर पर टैप करता है तो बजता है (नया WhatsApp आवश्यक है).</string>
+    <string name="sound_none_option">कोई ध्वनि नहीं</string>
+    <string name="sound_video">वीडियो ध्वनि</string>
+    <string name="sound_file">ऑडियो फ़ाइल</string>
+    <string name="sound_video_hint">चयनित भाग (%1$s s) की ध्वनि जोड़ी जाती है.</string>
+    <string name="sound_pick_other">अन्य फ़ाइल चुनें</string>
+    <string name="sound_start">शुरू</string>
+    <string name="sound_length">लंबाई</string>
+    <string name="sound_range">%1$s–%2$s s</string>
+    <string name="sound_play">सुनें</string>
+    <string name="sound_stop">रोकें</string>
 </resources>

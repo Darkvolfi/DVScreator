@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">tidak dapat dikonversi</string>
     <string name="import_reason_too_big">%1$d KB</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: suara tidak dapat dibaca.</string>
+    <string name="validate_sound_long">%1$s: suara lebih panjang dari %2$d detik.</string>
+    <string name="sound_none">File yang dipilih tidak memiliki suara.</string>
 </resources>

@@ -37,10 +37,23 @@ data class EditRecipe(
     /** Konunun etrafına dış çizgi kalınlığı (512 tuvalde px; 0 = yok) ve rengi. */
     val outlinePx: Int = 0,
     val outlineArgb: Int = 0xFFFFFFFF.toInt(),
+    /** Sticker sesi (WhatsApp'ta dokununca çalar). null: ses yok. */
+    val sound: SoundRecipe? = null,
 ) {
     /** Arka plan modeli gerekiyor mu: otomatik arka plan kaldırma ya da nesneye oturan kement. */
     val usesModel: Boolean get() = removeBackground || (selection != null && snapSelection)
 }
+
+/**
+ * Sticker sesinin kaynağı. [sourceUri] null: videonun kendi sesi, [trim] aralığından (başlangıç ve süre ondan alınır).
+ * Değilse seçilen ses dosyası ve onun içindeki aralık (en fazla 10 sn).
+ */
+@Serializable
+data class SoundRecipe(
+    val sourceUri: String? = null,
+    val startMs: Int = 0,
+    val durationMs: Int = 10_000,
+)
 
 @Serializable
 data class CropRect(val left: Int, val top: Int, val right: Int, val bottom: Int)

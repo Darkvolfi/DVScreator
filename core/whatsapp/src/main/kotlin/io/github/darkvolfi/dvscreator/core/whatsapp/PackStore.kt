@@ -30,6 +30,8 @@ data class StickerEntry(
     val sourceFile: String? = null,
     /** Düzenleme tarifi: kırpma, süre aralığı, kenar boşluğu (orijinalden yeniden üretim için). */
     val recipe: EditRecipe = EditRecipe(),
+    /** Dokununca çalan ses (Opus/Ogg, pakette `s_<id>.opus`); null: sessiz. */
+    val soundFile: String? = null,
 )
 
 /**
@@ -58,7 +60,7 @@ class PackStore(context: Context) {
      */
     fun assetFile(identifier: String, fileName: String): File? {
         val pack = pack(identifier) ?: return null
-        val allowed = fileName == pack.trayImageFile || pack.stickers.any { it.imageFile == fileName }
+        val allowed = fileName == pack.trayImageFile || pack.stickers.any { it.imageFile == fileName || it.soundFile == fileName }
         if (!allowed) return null
         return File(packDir(identifier), fileName).takeIf { it.isFile }
     }

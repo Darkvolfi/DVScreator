@@ -67,6 +67,17 @@ object PackValidator {
             } else if (info.frameCount > 1) {
                 add(res.getString(R.string.validate_static_animated, label))
             }
+
+            // Tek bir ses bile kuralı geçemezse WhatsApp bütün paketi reddediyor
+            s.soundFile?.let { name ->
+                val sound = store.readFile(pack.identifier, name)
+                val duration = sound?.let { OggOpus.durationMs(it) }
+                when {
+                    sound == null || duration == null -> add(res.getString(R.string.validate_sound_bad, label))
+                    sound.size > L.SOUND_MAX_BYTES -> add(res.getString(R.string.validate_file_size, label, kb(res, sound.size), kb(res, L.SOUND_MAX_BYTES)))
+                    duration > L.SOUND_MAX_DURATION_MS -> add(res.getString(R.string.validate_sound_long, label, L.SOUND_MAX_DURATION_MS / 1000))
+                }
+            }
         }
     }
 

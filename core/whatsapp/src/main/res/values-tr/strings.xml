@@ -34,4 +34,7 @@
     <string name="import_reason_wrap_failed">dönüştürülemedi</string>
     <string name="import_reason_too_big">%1$d KB</string>
     <string name="import_reason_item">%1$s: %2$s</string>
+    <string name="validate_sound_bad">%1$s: ses okunamıyor.</string>
+    <string name="validate_sound_long">%1$s: ses %2$d saniyeden uzun.</string>
+    <string name="sound_none">Seçilen dosyada ses yok.</string>
 </resources>
