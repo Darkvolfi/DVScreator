@@ -122,4 +122,8 @@
     <string name="transfer_full">Not enough room</string>
     <string name="transfer_none">There is no other pack. Create a new pack first.</string>
     <string name="sticker_remove_sound">Remove sound</string>
+    <string name="sticker_edit">Edit</string>
+    <string name="sticker_play_sound">Play sound</string>
+    <string name="sound_remove_title">Remove the sound?</string>
+    <string name="sticker_delete_title">Delete this sticker?</string>
 </resources>

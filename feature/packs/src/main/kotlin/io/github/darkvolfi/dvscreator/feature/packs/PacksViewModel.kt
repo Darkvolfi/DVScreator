@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.darkvolfi.dvscreator.core.imaging.AnimationTooLargeException
 import io.github.darkvolfi.dvscreator.core.imaging.CreatedSticker
 import io.github.darkvolfi.dvscreator.core.imaging.StickerFactory
+import io.github.darkvolfi.dvscreator.core.whatsapp.StickerEntry
 import io.github.darkvolfi.dvscreator.core.imaging.StickerTooLargeException
 import io.github.darkvolfi.dvscreator.core.model.EditRecipe
 import io.github.darkvolfi.dvscreator.core.whatsapp.ImportOutcome
@@ -33,7 +34,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** Galeriden seçilmiş bir kaynak ve düzenleme ekranında seçilen tarif (kırpma, süre aralığı). */
-data class StickerSource(val uri: Uri, val mimeType: String, val recipe: EditRecipe = EditRecipe())
+/** [replacing]: yeniden düzenlenen stickerın dosya adı (yeni sticker eklenmez, o yeniden üretilir). */
+data class StickerSource(val uri: Uri, val mimeType: String, val recipe: EditRecipe = EditRecipe(), val replacing: String? = null)
 
 /**
  * WhatsApp'tan içe aktarma durumu: [outcome] null iken sürüyor ([done]/[total], yeniden sıkıştırılan sayısı).
@@ -110,6 +112,13 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
         if (sources.isNotEmpty()) _pendingEdits.update { it + (packId to (it[packId].orEmpty() + sources)) }
     }
 
+    /** Paketteki stickerı saklanan kaynağından, önceki ayarlarıyla düzenleyicide açar (sıranın başına). */
+    fun reEdit(packId: String, entry: StickerEntry) {
+        val (file, mime) = repository.sourceOf(entry) ?: return
+        val source = StickerSource(Uri.fromFile(file), mime, entry.recipe, replacing = entry.imageFile)
+        _pendingEdits.update { it + (packId to (listOf(source) + it[packId].orEmpty())) }
+    }
+
     /** Düzenleme onaylandı: işlemeye gönder, sıradakine geç. */
     fun onEdited(packId: String, source: StickerSource, recipe: EditRecipe) {
         popEdit(packId)
@@ -157,12 +166,14 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
                 for (source in sources) {
                     _addState.update { it + (packId to AddState.Working(remaining, it[packId]?.results.orEmpty())) }
                     val item = runCatching {
-                        repository.addSticker(packId, source.uri, source.mimeType, source.recipe) { p ->
+                        val progress: (StickerFactory.Progress) -> Unit = { p ->
                             _addState.update { map ->
                                 val working = map[packId] as? AddState.Working ?: return@update map
                                 map + (packId to working.copy(progress = p))
                             }
                         }
+                        if (source.replacing != null) repository.replaceSticker(packId, source.replacing, source.recipe, progress)
+                        else repository.addSticker(packId, source.uri, source.mimeType, source.recipe, progress)
                     }.fold(
                         onSuccess = { ItemResult(sticker = it) },
                         onFailure = { e ->

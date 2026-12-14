@@ -161,6 +161,47 @@ class PackRepository(context: Context) {
         store.saveManifest(pack.copy(stickers = stickers, imageDataVersion = pack.imageDataVersion + 1))
     }
 
+    /** Stickerın saklanan orijinal kaynağı ve MIME türü (yeniden düzenleme için); kaynak yoksa null. */
+    fun sourceOf(entry: StickerEntry): Pair<File, String>? {
+        val file = entry.sourceFile?.let { File(sourcesDir, it) }?.takeIf { it.isFile } ?: return null
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: return null
+        return file to mime
+    }
+
+    /**
+     * Stickerı saklanan kaynağından yeni tarifle yeniden üretir; yeri, adı ve emojileri korunur.
+     * Ses değişmediyse eski ses dosyası kalır (seçilen ses dosyasına erişim izni zamanla düşebilir).
+     */
+    suspend fun replaceSticker(
+        packId: String,
+        imageFile: String,
+        recipe: EditRecipe,
+        onProgress: (StickerFactory.Progress) -> Unit = {},
+    ): CreatedSticker {
+        val missing = res.getString(R.string.file_open_failed)
+        val entry = withContext(Dispatchers.IO) { store.pack(packId)?.stickers?.firstOrNull { it.imageFile == imageFile } } ?: error(missing)
+        val (source, mime) = sourceOf(entry) ?: error(missing)
+        val keepSound = entry.soundFile != null && recipe.sound == entry.recipe.sound &&
+            (recipe.sound?.sourceUri != null || recipe.trim == entry.recipe.trim)
+        val sound = if (keepSound) null else encodeSound(Uri.fromFile(source), recipe)
+        val created = produce(source, mime, recipe, onProgress)
+        edit {
+            val pack = store.pack(packId) ?: error(missing)
+            val current = pack.stickers.firstOrNull { it.imageFile == imageFile } ?: error(missing)
+            store.writeFile(packId, imageFile, created.webp)
+            val soundName = when {
+                keepSound -> current.soundFile
+                sound != null -> "${imageFile.substringBeforeLast('.')}.opus".also { store.writeFile(packId, it, sound) }
+                else -> null
+            }
+            current.soundFile?.takeIf { it != soundName }?.let { store.deleteFile(packId, it) }
+            if (pack.stickers.first() === current) store.writeFile(packId, TRAY_FILE, StickerFactory.trayIcon(created.webp))
+            val stickers = pack.stickers.map { if (it === current) it.copy(recipe = recipe, soundFile = soundName) else it }
+            store.saveManifest(pack.copy(stickers = stickers, imageDataVersion = pack.imageDataVersion + 1))
+        }
+        return created
+    }
+
     /** @return paket; yoksa ya da doluysa [IllegalStateException] (mesajı kullanıcıya gösterilir). */
     private fun checkRoom(packId: String): PackManifest {
         val pack = checkNotNull(store.pack(packId)) { res.getString(R.string.pack_not_found) }

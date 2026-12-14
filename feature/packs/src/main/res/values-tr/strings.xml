@@ -121,4 +121,8 @@
     <string name="transfer_full">Yer yok</string>
     <string name="transfer_none">Başka paket yok. Önce yeni bir paket oluştur.</string>
     <string name="sticker_remove_sound">Sesi kaldır</string>
+    <string name="sticker_edit">Düzenle</string>
+    <string name="sticker_play_sound">Sesi çal</string>
+    <string name="sound_remove_title">Ses kaldırılsın mı?</string>
+    <string name="sticker_delete_title">Bu sticker silinsin mi?</string>
 </resources>

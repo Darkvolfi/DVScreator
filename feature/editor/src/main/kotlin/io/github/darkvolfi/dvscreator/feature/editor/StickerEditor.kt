@@ -150,6 +150,8 @@ fun StickerEditor(
     onSkip: () -> Unit,
     onAddRestAsIs: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Yeniden düzenlemede stickerın önceki tarifi: araçlar bu ayarlarla açılır. */
+    initial: EditRecipe? = null,
 ) {
     val context = LocalContext.current
     val isVideo = mimeType.startsWith("video/")
@@ -175,11 +177,23 @@ fun StickerEditor(
         return
     }
 
-    var cropMode by remember(uri) { mutableStateOf(CropMode.SQUARE) }
-    var crop by remember(uri) { mutableStateOf(CropFrame.largestSquare(m.width, m.height)) }
-    // Kırpmaya elle dokunulmadıysa kesimde çerçeve konunun etrafına oturur (bkz. subjectFrame)
-    var cropTouched by remember(uri) { mutableStateOf(false) }
-    var range by remember(uri) { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+    val initCrop = initial?.crop
+    var cropMode by remember(uri) {
+        mutableStateOf(
+            when {
+                initial == null -> CropMode.SQUARE
+                initCrop == null -> CropMode.FIT
+                initCrop.right - initCrop.left == initCrop.bottom - initCrop.top -> CropMode.SQUARE
+                else -> CropMode.FREE
+            },
+        )
+    }
+    var crop by remember(uri) {
+        mutableStateOf(initCrop?.let { CropFrame(it.left.toFloat(), it.top.toFloat(), it.right.toFloat(), it.bottom.toFloat()) } ?: CropFrame.largestSquare(m.width, m.height))
+    }
+    // Kırpmaya elle dokunulmadıysa kesimde çerçeve konunun etrafına oturur (bkz. subjectFrame); yeniden düzenlemede önceki çerçeve korunur
+    var cropTouched by remember(uri) { mutableStateOf(initial != null) }
+    var range by remember(uri) { mutableStateOf<ClosedFloatingPointRange<Float>?>(initial?.trim?.let { it.startMs.toFloat()..it.endMs.toFloat() }) }
     var player by remember(uri) { mutableStateOf<VideoView?>(null) }
     var media by remember(uri) { mutableStateOf<MediaPlayer?>(null) }
     // VideoView.seekTo önceki anahtar kareye atlar (saniyeler önce olabilir); Android 8+ tam ana atla
@@ -188,29 +202,30 @@ fun StickerEditor(
         if (mp != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) mp.seekTo(ms.roundToLong(), MediaPlayer.SEEK_CLOSEST)
         else player?.seekTo(ms.roundToInt())
     }
-    var removeBackground by remember(uri) { mutableStateOf(false) }
+    var removeBackground by remember(uri) { mutableStateOf(initial?.removeBackground ?: false) }
     var tool by remember(uri) { mutableStateOf(EditorTool.CROP) }
     // "Kes" sekmesine dönünce son kullanılan kesme aracı seçili gelir
     var cutTool by remember(uri) { mutableStateOf(EditorTool.LASSO) }
-    var strokes by remember(uri) { mutableStateOf<List<MaskStroke>>(emptyList()) }
+    var strokes by remember(uri) { mutableStateOf(initial?.strokes.orEmpty()) }
     var redo by remember(uri) { mutableStateOf<List<MaskStroke>>(emptyList()) }
     var brush by remember(uri) { mutableStateOf(DEFAULT_BRUSH) }
     // Kement seçimi (kaynağa göre 0..1 çokgen) ve sihirli değnek ayarları
-    var selection by remember(uri) { mutableStateOf<List<Float>?>(null) }
+    var selection by remember(uri) { mutableStateOf(initial?.selection) }
     // Kement konuya otursun (yapay zekâ seçimin içinde konuyu bulur); kapalıysa tam çizilen yerden kesilir
-    var snapSelection by remember(uri) { mutableStateOf(true) }
+    var snapSelection by remember(uri) { mutableStateOf(initial?.let { it.selection == null || it.snapSelection } ?: true) }
     var wandTolerance by remember(uri) { mutableStateOf(DEFAULT_WAND_TOLERANCE) }
     var wandRestore by remember(uri) { mutableStateOf(false) }
     // Kesim var mı: otomatik arka plan ya da kement → önizleme kesilmiş kareyi gösterir
     val cutting = removeBackground || selection != null
     // Model gerekiyor mu (EditRecipe.usesModel ile aynı kural)
     val useModel = removeBackground || (selection != null && snapSelection)
-    var rotation by remember(uri) { mutableStateOf(0) }
-    var margin by remember(uri) { mutableStateOf(EditRecipe().marginPx) }
-    var outline by remember(uri) { mutableStateOf(0) }
-    var outlineColor by remember(uri) { mutableStateOf(0xFFFFFFFF.toInt()) }
-    var texts by remember(uri) { mutableStateOf<List<TextLayer>>(emptyList()) }
-    var sound by remember(uri) { mutableStateOf<SoundRecipe?>(null) }
+    val base = initial ?: EditRecipe()
+    var rotation by remember(uri) { mutableStateOf(base.rotationDegrees) }
+    var margin by remember(uri) { mutableStateOf(base.marginPx) }
+    var outline by remember(uri) { mutableStateOf(base.outlinePx) }
+    var outlineColor by remember(uri) { mutableStateOf(base.outlineArgb) }
+    var texts by remember(uri) { mutableStateOf(base.texts) }
+    var sound by remember(uri) { mutableStateOf(base.sound) }
     var selectedText by remember(uri) { mutableStateOf<Int?>(null) }
     // Açık yazı penceresi: -1 yeni yazı, ≥0 düzenlenen yazı
     var textDialog by remember(uri) { mutableStateOf<Int?>(null) }
@@ -682,6 +697,7 @@ fun StickerEditor(
                     videoSelectionMs = currentRange?.let { (it.endInclusive - it.start).roundToInt() },
                     sound = sound,
                     onSound = { sound = it },
+                    autoVideoSound = initial == null,
                 )
             }
         }
@@ -751,6 +767,7 @@ fun StickerEditor(
                         outlinePx = outline,
                         outlineArgb = outlineColor,
                         sound = sound,
+                        sharpen = base.sharpen,
                     ),
                 )
             }) { Text(stringResource(R.string.editor_confirm)) }

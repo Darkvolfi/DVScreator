@@ -121,4 +121,8 @@
     <string name="transfer_full">Недостаточно места</string>
     <string name="transfer_none">Других наборов нет. Сначала создайте новый набор.</string>
     <string name="sticker_remove_sound">Удалить звук</string>
+    <string name="sticker_edit">Изменить</string>
+    <string name="sticker_play_sound">Воспроизвести звук</string>
+    <string name="sound_remove_title">Удалить звук?</string>
+    <string name="sticker_delete_title">Удалить этот стикер?</string>
 </resources>

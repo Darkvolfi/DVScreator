@@ -48,6 +48,8 @@ internal fun SoundSection(
     videoSelectionMs: Int?,
     sound: SoundRecipe?,
     onSound: (SoundRecipe?) -> Unit,
+    /** Videoda ses varsa kendiliğinden açılsın mı (yeni stickerda evet; yeniden düzenlemede önceki seçim korunur). */
+    autoVideoSound: Boolean = true,
 ) {
     if (!StickerSound.isSupported) return
     val context = LocalContext.current
@@ -57,7 +59,7 @@ internal fun SoundSection(
     // Videoda ses varsa varsayılan olarak eklenir (kullanıcı kapatabilir); yalnızca ilk açılışta
     var defaulted by remember(source) { mutableStateOf(false) }
     LaunchedEffect(videoHasAudio) {
-        if (videoHasAudio && !defaulted && sound == null) onSound(SoundRecipe())
+        if (autoVideoSound && videoHasAudio && !defaulted && sound == null) onSound(SoundRecipe())
         if (videoHasAudio) defaulted = true
     }
 

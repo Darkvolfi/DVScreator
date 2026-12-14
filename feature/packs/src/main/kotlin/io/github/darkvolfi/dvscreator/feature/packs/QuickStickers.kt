@@ -18,11 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,7 +76,7 @@ internal fun rememberQuickAdder(vm: PacksViewModel): (PackManifest, String) -> U
 
 /** Hızlı stickerlar ızgarası (en yeni üstte); dokununca sticker penceresi açılır. */
 @Composable
-internal fun QuickStickerRow(vm: PacksViewModel, row: List<PackManifest>, onSelect: (PackManifest) -> Unit) {
+internal fun QuickStickerRow(vm: PacksViewModel, row: List<PackManifest>, soundPlayer: StickerSoundPlayer, onSelect: (PackManifest) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (pack in row) {
             val file = pack.stickers.firstOrNull()?.imageFile
@@ -84,7 +85,10 @@ internal fun QuickStickerRow(vm: PacksViewModel, row: List<PackManifest>, onSele
                 Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { onSelect(pack) },
-            ) { StickerImage(bytes, Modifier.fillMaxSize().padding(6.dp)) }
+            ) {
+                StickerImage(bytes, Modifier.fillMaxSize().padding(6.dp))
+                SoundBadge(quickSoundFile(vm, pack), soundPlayer, Modifier.align(Alignment.TopEnd))
+            }
         }
         repeat(QUICK_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
     }
@@ -92,40 +96,61 @@ internal fun QuickStickerRow(vm: PacksViewModel, row: List<PackManifest>, onSele
 
 internal const val QUICK_COLUMNS = 3
 
-/** Hızlı stickerın penceresi: büyük önizleme, WhatsApp'a (yeniden) ekle, galeriye kaydet, sil. */
+private fun quickSoundFile(vm: PacksViewModel, pack: PackManifest) =
+    pack.stickers.firstOrNull()?.soundFile?.let { vm.repository.store().assetFile(pack.identifier, it) }
+
+/** Hızlı stickerın penceresi: büyük önizleme (ses düğmesiyle), simgeli işlemler (WhatsApp'a ekle, sesi kaldır, galeriye kaydet), sil. */
 @Composable
-internal fun QuickStickerDialog(pack: PackManifest, vm: PacksViewModel, onDismiss: () -> Unit) {
+internal fun QuickStickerDialog(pack: PackManifest, vm: PacksViewModel, soundPlayer: StickerSoundPlayer, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val whatsApps = remember { WhatsAppIntents.installedWhatsApps(context) }
     val add = rememberQuickAdder(vm)
-    val file = pack.stickers.firstOrNull()?.imageFile
+    val sticker = pack.stickers.firstOrNull()
+    val file = sticker?.imageFile
     val bytes = remember(pack.identifier, file) { file?.let { vm.repository.stickerBytes(pack.identifier, it) } }
+    var confirm by remember { mutableStateOf<Triple<Int, Int, () -> Unit>?>(null) }
+    confirm?.let { (title, label, action) -> ConfirmDialog(title, label, onConfirm = { confirm = null; action() }, onDismiss = { confirm = null }) }
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                StickerImage(
-                    bytes,
-                    Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
-                )
-                for (pkg in whatsApps) {
-                    Button(modifier = Modifier.fillMaxWidth(), onClick = { add(pack, pkg) }) {
-                        Text(stringResource(if (pkg == WhatsAppLimits.WHATSAPP_BUSINESS_PACKAGE) R.string.quick_add_business else R.string.quick_add_whatsapp))
+                Box {
+                    StickerImage(
+                        bytes,
+                        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
+                    )
+                    SoundBadge(quickSoundFile(vm, pack), soundPlayer, Modifier.align(Alignment.TopEnd).padding(4.dp), size = 40.dp)
+                }
+                // Sticker penceresindeki gibi simgeler; adları basılı tutunca görünür
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    for (pkg in whatsApps) {
+                        val business = pkg == WhatsAppLimits.WHATSAPP_BUSINESS_PACKAGE
+                        ActionIcon(
+                            R.drawable.ic_send,
+                            stringResource(if (business) R.string.quick_add_business else R.string.quick_add_whatsapp),
+                            { add(pack, pkg) },
+                            badge = if (business && whatsApps.size > 1) "B" else null,
+                        )
+                    }
+                    if (sticker?.soundFile != null) {
+                        ActionIcon(R.drawable.ic_volume_off, stringResource(R.string.sticker_remove_sound), { confirm = Triple(R.string.sound_remove_title, R.string.sticker_remove_sound) { vm.removeSound(pack.identifier, sticker.imageFile) } })
+                    }
+                    if (StickerShare.canSaveToGallery && bytes != null) {
+                        ActionIcon(R.drawable.ic_download, stringResource(R.string.save_to_gallery), { saveToGallery(context, bytes) })
                     }
                 }
-                if (StickerShare.canSaveToGallery && bytes != null) {
-                    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { saveToGallery(context, bytes) }) {
-                        Text(stringResource(R.string.save_to_gallery))
-                    }
-                }
-                OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    onClick = { vm.deletePack(pack.identifier); onDismiss() },
-                ) { Text(stringResource(R.string.sticker_delete)) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+        // Sil solda çöp kutusu, Tamam sağda (paket stickerı penceresiyle aynı düzen)
+        confirmButton = {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { confirm = Triple(R.string.sticker_delete_title, R.string.sticker_delete) { vm.deletePack(pack.identifier); onDismiss() } }) {
+                    Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.sticker_delete), tint = MaterialTheme.colorScheme.error)
+                }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+            }
+        },
     )
 }

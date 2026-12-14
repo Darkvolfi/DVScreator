@@ -89,6 +89,7 @@ private fun PackListScreen(
     var creating by remember { mutableStateOf(false) }
     var showQuick by rememberSaveable { mutableStateOf(false) }
     var selectedQuick by rememberSaveable { mutableStateOf<String?>(null) }
+    val soundPlayer = rememberStickerSoundPlayer()
     val (quickPacks, regular) = remember(packs) { packs.partition { it.isQuick } }
     val context = LocalContext.current
     val quickPicker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
@@ -165,14 +166,14 @@ private fun PackListScreen(
         // En yeni üstte
         if (showQuick) {
             items(quickPacks.asReversed().chunked(QUICK_COLUMNS), key = { row -> row.first().identifier }) { row ->
-                QuickStickerRow(vm, row, onSelect = { selectedQuick = it.identifier })
+                QuickStickerRow(vm, row, soundPlayer, onSelect = { selectedQuick = it.identifier })
             }
         } else {
             items(regular.asReversed(), key = { it.identifier }) { pack -> PackRow(vm, pack, onClick = { onOpen(pack.identifier) }) }
         }
     }
     quickPacks.firstOrNull { it.identifier == selectedQuick }?.let { pack ->
-        QuickStickerDialog(pack, vm, onDismiss = { selectedQuick = null })
+        QuickStickerDialog(pack, vm, soundPlayer, onDismiss = { selectedQuick = null })
     }
     if (creating) {
         NameDialog(

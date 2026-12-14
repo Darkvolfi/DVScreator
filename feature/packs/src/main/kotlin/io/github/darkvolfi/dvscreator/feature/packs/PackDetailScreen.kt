@@ -53,6 +53,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -167,6 +174,7 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
                 onSkip = { vm.onEditSkipped(pack.identifier) },
                 onAddRestAsIs = { vm.onAddRestAsIs(pack.identifier) },
                 modifier = modifier,
+                initial = nextSource.recipe.takeIf { nextSource.replacing != null },
             )
         }
         return
@@ -174,6 +182,8 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
 
     // Basılı tutup sürükleyerek sıralama: sürüklerken yerel sıra, bırakınca kaydedilir
     val gridState = rememberLazyGridState()
+    val soundPlayer = rememberStickerSoundPlayer()
+    fun soundFileOf(s: StickerEntry) = s.soundFile?.let { vm.repository.store().assetFile(pack.identifier, it) }
     // Durum nesnesi hep aynı kalmalı: sürükleme işleyicisi ilk çizimdeki nesneyi tutuyor
     var order by remember { mutableStateOf(pack.stickers) }
     var dragged by remember { mutableStateOf<String?>(null) }
@@ -354,7 +364,7 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
                     sticker.emojis.joinToString(""),
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                 )
-                if (sticker.soundFile != null) Text("🔊", modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+                if (!selecting) SoundBadge(soundFileOf(sticker), soundPlayer, Modifier.align(Alignment.TopEnd))
                 if (selecting) Checkbox(
                     checked = isSelected,
                     onCheckedChange = null,
@@ -449,6 +459,9 @@ internal fun PackDetailScreen(pack: PackManifest, vm: PacksViewModel, onBack: ()
             whatsApps = whatsApps,
             onMove = { editing = null; transferring = listOf(sticker.imageFile) },
             onRemoveSound = if (sticker.soundFile != null) ({ vm.removeSound(pack.identifier, sticker.imageFile); editing = null }) else null,
+            soundFile = soundFileOf(sticker),
+            soundPlayer = soundPlayer,
+            onEdit = if (vm.repository.sourceOf(sticker) != null) ({ editing = null; vm.reEdit(pack.identifier, sticker) }) else null,
             onAddAlone = { pkg ->
                 editing = null
                 vm.quickPackFromSticker(pack.identifier, sticker.imageFile, quickName) { addAlone(it, pkg) }
@@ -563,21 +576,58 @@ private fun StickerDialog(
     onMove: () -> Unit,
     /** Stickerın sesi varsa kaldırır; sessizse null. */
     onRemoveSound: (() -> Unit)?,
+    soundFile: java.io.File?,
+    soundPlayer: StickerSoundPlayer,
+    /** Kaynağından yeniden düzenle; kaynak saklanmadıysa (ör. WhatsApp'tan alınan) null. */
+    onEdit: (() -> Unit)?,
 ) {
     var selected by remember { mutableStateOf(sticker.emojis) }
+    var emojisOpen by remember { mutableStateOf(false) }
+    /** Açık onay sorusu: (başlık, düğme, işlem). */
+    var confirm by remember { mutableStateOf<Triple<Int, Int, () -> Unit>?>(null) }
+    confirm?.let { (title, label, action) -> ConfirmDialog(title, label, onConfirm = { confirm = null; action() }, onDismiss = { confirm = null }) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.sticker_emojis_title)) },
+
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Stickerın büyük hâli: küçük karede görünmeyen ayrıntılar (ince parçalar, kenarlar) kontrol edilebilsin
-                StickerImage(
-                    bytes,
-                    Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
-                )
-                Text(stringResource(R.string.sticker_emojis_hint), style = MaterialTheme.typography.bodySmall)
-                for (row in EMOJIS.chunked(6)) {
+                Box {
+                    StickerImage(
+                        bytes,
+                        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant).padding(8.dp),
+                    )
+                    SoundBadge(soundFile, soundPlayer, Modifier.align(Alignment.TopEnd).padding(4.dp), size = 40.dp)
+                }
+                // İşlemler simgeyle; adları basılı tutunca görünür
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    onEdit?.let { ActionIcon(R.drawable.ic_edit, stringResource(R.string.sticker_edit), it) }
+                    for (pkg in whatsApps) {
+                        val business = pkg == WhatsAppLimits.WHATSAPP_BUSINESS_PACKAGE
+                        ActionIcon(
+                            R.drawable.ic_send,
+                            stringResource(if (business) R.string.sticker_add_alone_business else R.string.sticker_add_alone),
+                            { onAddAlone(pkg) },
+                            badge = if (business && whatsApps.size > 1) "B" else null,
+                        )
+                    }
+                    ActionIcon(R.drawable.ic_move, stringResource(R.string.sticker_move), onMove)
+                    onRemoveSound?.let { ActionIcon(R.drawable.ic_volume_off, stringResource(R.string.sticker_remove_sound), { confirm = Triple(R.string.sound_remove_title, R.string.sticker_remove_sound, it) }) }
+                    if (StickerShare.canSaveToGallery) ActionIcon(R.drawable.ic_download, stringResource(R.string.save_to_gallery), onSave)
+                }
+                // Emojiler: seçilenler tek satırda, dokununca seçim ızgarası açılır
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { emojisOpen = !emojisOpen }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.sticker_emojis_title), style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.width(8.dp))
+                    Text(selected.joinToString(""), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(painterResource(if (emojisOpen) R.drawable.ic_expand_less else R.drawable.ic_expand_more), contentDescription = null)
+                }
+                if (emojisOpen) Text(stringResource(R.string.sticker_emojis_hint), style = MaterialTheme.typography.bodySmall)
+                if (emojisOpen) for (row in EMOJIS.chunked(6)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         for (e in row) {
                             val isOn = e in selected
@@ -598,20 +648,12 @@ private fun StickerDialog(
                         }
                     }
                 }
-                for (pkg in whatsApps) {
-                    OutlinedButton(onClick = { onAddAlone(pkg) }) {
-                        Text(stringResource(if (pkg == WhatsAppLimits.WHATSAPP_BUSINESS_PACKAGE) R.string.sticker_add_alone_business else R.string.sticker_add_alone))
-                    }
-                }
-                OutlinedButton(onClick = onMove) { Text(stringResource(R.string.sticker_move)) }
-                onRemoveSound?.let { OutlinedButton(onClick = it) { Text(stringResource(R.string.sticker_remove_sound)) } }
-                if (StickerShare.canSaveToGallery) OutlinedButton(onClick = onSave) { Text(stringResource(R.string.save_to_gallery)) }
             }
         },
         // Sil solda çöp kutusu; İptal ve Tamam sağda belirgin düğmeler
         confirmButton = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = { confirm = Triple(R.string.sticker_delete_title, R.string.sticker_delete, onDelete) }) {
                     Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.sticker_delete), tint = MaterialTheme.colorScheme.error)
                 }
                 Spacer(Modifier.weight(1f))
@@ -621,4 +663,20 @@ private fun StickerDialog(
             }
         },
     )
+}
+
+/** Sticker penceresindeki işlem düğmesi: simge; adı basılı tutunca ipucu olarak görünür (ekran okuyucu da okur). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ActionIcon(icon: Int, label: String, onClick: () -> Unit, badge: String? = null) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+    ) {
+        Box {
+            FilledTonalIconButton(onClick = onClick) { Icon(painterResource(icon), contentDescription = label) }
+            badge?.let { Text(it, style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.BottomEnd)) }
+        }
+    }
 }

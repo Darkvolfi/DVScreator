@@ -121,4 +121,8 @@
     <string name="transfer_full">Ruang tidak cukup</string>
     <string name="transfer_none">Tidak ada paket lain. Buat paket baru terlebih dahulu.</string>
     <string name="sticker_remove_sound">Hapus suara</string>
+    <string name="sticker_edit">Edit</string>
+    <string name="sticker_play_sound">Putar suara</string>
+    <string name="sound_remove_title">Hapus suara?</string>
+    <string name="sticker_delete_title">Hapus stiker ini?</string>
 </resources>

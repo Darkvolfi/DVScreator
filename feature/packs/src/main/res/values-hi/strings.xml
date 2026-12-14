@@ -121,4 +121,8 @@
     <string name="transfer_full">पर्याप्त जगह नहीं है</string>
     <string name="transfer_none">कोई दूसरा पैक नहीं है। पहले एक नया पैक बनाएं।</string>
     <string name="sticker_remove_sound">ध्वनि हटाएं</string>
+    <string name="sticker_edit">संपादित करें</string>
+    <string name="sticker_play_sound">ध्वनि चलाएं</string>
+    <string name="sound_remove_title">ध्वनि हटाएं?</string>
+    <string name="sticker_delete_title">यह स्टिकर हटाएं?</string>
 </resources>

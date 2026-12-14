@@ -121,4 +121,8 @@
     <string name="transfer_full">No hay suficiente espacio</string>
     <string name="transfer_none">No hay otro paquete. Crea uno nuevo primero.</string>
     <string name="sticker_remove_sound">Quitar sonido</string>
+    <string name="sticker_edit">Editar</string>
+    <string name="sticker_play_sound">Reproducir sonido</string>
+    <string name="sound_remove_title">¿Quitar el sonido?</string>
+    <string name="sticker_delete_title">¿Eliminar este sticker?</string>
 </resources>

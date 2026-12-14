@@ -121,4 +121,8 @@
     <string name="transfer_full">لا توجد مساحة كافية</string>
     <string name="transfer_none">لا توجد حزمة أخرى. أنشئ حزمة جديدة أولاً.</string>
     <string name="sticker_remove_sound">إزالة الصوت</string>
+    <string name="sticker_edit">تعديل</string>
+    <string name="sticker_play_sound">تشغيل الصوت</string>
+    <string name="sound_remove_title">إزالة الصوت؟</string>
+    <string name="sticker_delete_title">حذف هذا الملصق؟</string>
 </resources>

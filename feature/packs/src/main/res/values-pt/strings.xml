@@ -121,4 +121,8 @@
     <string name="transfer_full">Espaço insuficiente</string>
     <string name="transfer_none">Não há outro pacote. Crie um novo pacote primeiro.</string>
     <string name="sticker_remove_sound">Remover som</string>
+    <string name="sticker_edit">Editar</string>
+    <string name="sticker_play_sound">Tocar som</string>
+    <string name="sound_remove_title">Remover o som?</string>
+    <string name="sticker_delete_title">Excluir esta figurinha?</string>
 </resources>
